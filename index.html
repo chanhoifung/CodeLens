@@ -893,8 +893,8 @@ const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', 
 function refUrl(jid, ref){
   const r = String(ref || '').toLowerCase();
   if(jid === 'hk'){
-    if(r.includes('bfa')) return 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html';
-    if(r.includes('fs code') || r.includes('fsd')) return 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index_fs.html';
+    if(r.includes('bfa')) return 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/BFA2008_e.pdf';
+    if(r.includes('fs code') || r.includes('fsd')) return 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf';
     if(r.includes('pnap') || r.includes('app-')) return 'https://www.bd.gov.hk/en/resources/codes-and-references/practice-notes-and-circular-letters/index_pnap.html';
     if(r.includes('b(c)r') || r.includes('b(p)r') || r.includes('b(ssf)r')) return 'https://www.elegislation.gov.hk/hk/cap123';
     if(r.includes('hkpsg')) return 'https://www.pland.gov.hk/pland_en/tech_doc/hkpsg/full/index.htm';
@@ -906,21 +906,21 @@ function refUrl(jid, ref){
     return 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html';
   }
   if(jid === 'cn'){
-    if(r.includes('gb 50016') || r.includes('gb 55037')) return 'https://www.mohurd.gov.cn/gongkai/zhengce/zhengcefilelib/index.html';
     return 'https://www.mohurd.gov.cn/gongkai/zhengce/zhengcefilelib/index.html';
   }
   if(jid === 'sg'){
-    if(r.includes('fire code')) return 'https://www.scdf.gov.sg/firecode/table-of-content';
-    if(r.includes('lta')) return 'https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_standards/codes_of_practice.html';
-    if(r.includes('ura')) return 'https://www.ura.gov.sg/Corporate/Guidelines/Development-Control';
+    if(r.includes('fire code')) return 'https://www.scdf.gov.sg/fire-safety-services-listing/fire-code-2023/table-of-content';
+    if(r.includes('access')) return 'https://www1.bca.gov.sg/safety-and-standards/accessibility/code-on-accessibility-in-the-built-environment/';
+    if(r.includes('lta')) return 'https://www.lta.gov.sg/content/dam/ltagov/industry_innovations/industry_matters/development_construction_resources/vehicle_parking/pdf/cop_on_vehicle_parking_provision_in_development_proposals_2019_edition.pdf';
+    if(r.includes('ura')) return 'https://www.ura.gov.sg/guidelines/development-control/development-control-handbooks/';
     if(r.includes('copeh') || r.includes('nea')) return 'https://www.nea.gov.sg/our-services/public-cleanliness/environmental-hygiene/guidelines-and-codes';
     if(r.includes('pub')) return 'https://www.pub.gov.sg/Professionals/Requirements/Water-Efficiency-Labelling-Scheme';
-    return 'https://www1.bca.gov.sg/regulatory-info/building-control/approved-document';
+    return 'https://www.bca.gov.sg/publications/BuildingControlAct/others/Approveddocument.pdf';
   }
   if(jid === 'uk'){
-    if(r.includes('adm')) return 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m';
-    if(r.includes('adb')) return 'https://www.gov.uk/government/publications/fire-safety-approved-document-b';
-    if(r.includes('adk')) return 'https://www.gov.uk/government/publications/protection-from-falling-collision-and-impact-approved-document-k';
+    if(r.includes('adm')) return 'https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf';
+    if(r.includes('adb')) return 'https://assets.publishing.service.gov.uk/media/6aa3bb7492e72b8ac437f145/AD_B2_2026.pdf';
+    if(r.includes('adk')) return 'https://assets.publishing.service.gov.uk/media/60d5bdcde90e07716f516cfd/Approved_Document_K.pdf';
     if(r.includes('approved doc e')) return 'https://www.gov.uk/government/publications/resistance-to-sound-approved-document-e';
     if(r.includes('approved doc f') || r.includes('adf')) return 'https://www.gov.uk/government/publications/ventilation-approved-document-f';
     if(r.includes('approved doc g')) return 'https://www.gov.uk/government/publications/sanitation-hot-water-safety-and-water-efficiency-approved-document-g';
