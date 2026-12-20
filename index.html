@@ -1,1751 +1,1236 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeLens — Building Regulations Comparator</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        hk: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#e11d48', 600: '#be123c', 700: '#9f1239' },
-                        cn: { 50: '#fef2f2', 100: '#fee2e2', 500: '#dc2626', 600: '#b91c1c', 700: '#991b1b' },
-                        sg: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#059669', 600: '#047857', 700: '#065f46' },
-                        uk: { 50: '#eff6ff', 100: '#dbeafe', 500: '#2563eb', 600: '#1d4ed8', 700: '#1e40af' },
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Scrollbar for refined architectural look */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeLens — Building Regulations Comparator (HK, CN, SG, UK)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#475569;
+  --faint:#64748b;
+  --line:#e2e8f0;
+  --line2:#edf2f7;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+  --hk:#be123c;
+  --cn:#c2410c;
+  --sg:#0f766e;
+  --uk:#1d4ed8;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px -10px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+a{color:inherit;text-decoration:none}
 
-        /* Blueprint grid background for visualizers */
-        .blueprint-grid {
-            background-color: #f8fafc;
-            background-image: 
-                linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-        
-        /* Smooth transitions for interactive bars and SVGs */
-        .transition-width { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-    </style>
+/* ---------- header ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(248,250,252,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+@media(min-width:640px){.wrap{padding:0 24px}}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap;padding:8px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0f172a,#334155);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:-.04em;box-shadow:0 4px 12px rgba(15,23,42,.18)}
+.brand-txt b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.brand-txt span{display:block;font-size:11px;color:var(--faint);font-weight:500}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.lang-btn{border:0;background:transparent;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--faint);cursor:pointer;transition:.15s}
+.lang-btn.active{background:var(--ink);color:#fff}
+
+/* ---------- lede ---------- */
+.lede{padding:18px 0 4px}
+.stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:0;padding-bottom:16px}
+.stat b{display:block;font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:-.02em}
+.stat span{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px}
+.ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.search-box{position:relative;flex:1;min-width:220px}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--faint);pointer-events:none}
+.search-box input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#f8fafc;color:var(--ink);outline:none;transition:.15s}
+.search-box input:focus{border-color:#94a3b8;background:#fff;box-shadow:0 0 0 3px rgba(15,23,42,.05)}
+
+.juris-pills{display:flex;flex-wrap:wrap;gap:6px}
+.jpill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}
+.jpill .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.jpill.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);color:var(--ink)}
+.jpill:not(.active){opacity:.55}
+
+.cat-pills{display:flex;flex-wrap:wrap;gap:6px}
+.cpill{border:1px solid var(--line);background:#f8fafc;color:var(--muted);padding:6px 11px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.cpill:hover{background:#f1f5f9}
+.cpill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- view toggle & matrix ---------- */
+.view-seg{display:inline-flex;background:#f1f5f9;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.view-btn{border:0;background:transparent;padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;color:var(--faint);cursor:pointer;transition:.15s}
+.view-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.matrix-wrap{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto}
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+.matrix th,.matrix td{padding:10px 12px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+.matrix thead th{position:sticky;top:0;background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);border-bottom:1px solid var(--line);z-index:1}
+.matrix tbody tr:hover{background:#f8fafc;cursor:pointer}
+.m-req-t{font-weight:700;color:var(--ink);margin-bottom:2px}
+.m-req-c{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.m-cell-v{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink)}
+.m-cell-r{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:2px}
+
+/* ---------- grid & cards ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:14px;padding-bottom:44px}
+@media(min-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#cbd5e1}
+.card-h{padding:14px 15px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-meta{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:var(--muted)}
+.card-title{margin:0;font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+.card-sub{margin:3px 0 0;font-size:12px;color:var(--faint);line-height:1.4}
+.btn-expand{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:6px 9px;font-size:11px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-expand:hover{background:#f8fafc;color:var(--ink);border-color:#cbd5e1}
+
+/* ---------- visual ---------- */
+.visual{margin:0 15px 13px;border:1px solid var(--line2);border-radius:11px;padding:11px 12px 12px;display:flex;flex-direction:column;gap:9px;
+  background-color:#fbfcfd;
+  background-image:linear-gradient(to right,rgba(15,23,42,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(15,23,42,.045) 1px,transparent 1px);
+  background-size:15px 15px}
+.v-wrap{display:flex;flex-direction:column;gap:10px}
+@media(min-width:540px){.v-wrap.has-diag{flex-direction:row;align-items:center}}
+.v-diag{flex:none;width:100%;max-width:168px;margin:0 auto;border:1px solid var(--line2);border-radius:8px;background:rgba(255,255,255,.88);padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+@media(min-width:540px){.v-diag{width:152px;margin:0}}
+.v-diag svg{width:100%;height:auto;max-height:96px}
+.v-diag-cap{font-family:var(--mono);font-size:8.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.v-bars{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.vitem{display:flex;flex-direction:column;gap:4px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px}
+.vlabel{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--muted)}
+.vlabel .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.vval{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink)}
+.track{height:7px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .35s ease}
+.vnote{font-size:10.5px;color:var(--faint);font-weight:500;margin-top:2px}
+
+.pillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.pv{background:#fff;border:1px solid var(--line2);border-left:3px solid var(--c);border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:3px}
+.pv-j{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.pv-v{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink)}
+
+/* ---------- table ---------- */
+.clauses{border-top:1px solid var(--line2);padding:10px 15px 13px;display:grid;gap:7px}
+.crow{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:baseline;font-size:12px}
+.cj{font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-align:center;color:#fff;background:var(--c)}
+.cb{color:var(--muted);line-height:1.45}
+.cb strong{color:var(--ink);font-weight:600}
+.cb .ref{display:inline-block;margin-left:5px;font-family:var(--mono);font-size:10px;color:var(--faint);background:#f1f5f9;padding:1px 5px;border-radius:5px}
+.ref-link{text-decoration:none;transition:.15s;cursor:pointer}
+.ref-link:hover{background:#e2e8f0;color:var(--ink);text-decoration:underline}
+
+/* ---------- empty ---------- */
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);color:var(--faint)}
+
+/* ---------- modal ---------- */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.52);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(15,23,42,.28);border:1px solid var(--line)}
+.modal-h{padding:16px 20px;border-bottom:1px solid var(--line2);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:#fff;z-index:2}
+.modal-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.modal-h p{margin:4px 0 0;font-size:12.5px;color:var(--faint)}
+.modal-x{border:1px solid var(--line);background:#f8fafc;width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer;color:var(--muted)}
+.modal-x:hover{background:#e2e8f0;color:var(--ink)}
+.modal-b{padding:16px 20px 22px;display:flex;flex-direction:column;gap:14px}
+.modal-b .visual{margin:0}
+.m-table{display:grid;gap:10px}
+.m-item{border:1px solid var(--line2);border-left:4px solid var(--c);border-radius:10px;padding:11px 13px;background:#fafbfc}
+.m-item-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.m-item-h b{font-size:13px}
+.m-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--c)}
+.m-note{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0}
+.m-ref{margin-top:6px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--faint);font-size:11.5px;text-align:center}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+<body>
 
-    <!-- Top Sticky Navigation & Controls -->
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
-                <!-- Brand -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
-                            <i data-lucide="compass" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">CodeLens</h1>
-                            <p class="text-[11px] font-medium text-slate-500 mt-0.5 uppercase tracking-wider">Global Building Code Comparator</p>
-                        </div>
-                    </div>
-                    <!-- Mobile View Mode Toggle -->
-                    <button id="mobile-compare-btn" onclick="toggleViewMode()" class="md:hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1.5">
-                        <i data-lucide="columns-2" class="w-3.5 h-3.5"></i>
-                        <span id="mobile-mode-label">Matrix</span>
-                    </button>
-                </div>
-
-                <!-- Jurisdiction Toggles -->
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Active:</span>
-                    <button onclick="toggleJurisdiction('hk')" id="btn-hk" class="j-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border shadow-sm">
-                        <span class="text-sm leading-none">🇭🇰</span>
-                        <span>Hong Kong</span>
-                    </button>
-                    <button onclick="toggleJurisdiction('cn')" id="btn-cn" class="j-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border shadow-sm">
-                        <span class="text-sm leading-none">🇨🇳</span>
-                        <span>Mainland China</span>
-                    </button>
-                    <button onclick="toggleJurisdiction('sg')" id="btn-sg" class="j-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border shadow-sm">
-                        <span class="text-sm leading-none">🇸🇬</span>
-                        <span>Singapore</span>
-                    </button>
-                    <button onclick="toggleJurisdiction('uk')" id="btn-uk" class="j-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border shadow-sm">
-                        <span class="text-sm leading-none">🇬🇧</span>
-                        <span>UK (England)</span>
-                    </button>
-                </div>
-
-                <!-- Desktop View Mode Switcher -->
-                <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-                    <button onclick="setViewMode('cards')" id="view-cards" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
-                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                        Visual Cards
-                    </button>
-                    <button onclick="setViewMode('table')" id="view-table" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
-                        <i data-lucide="table" class="w-3.5 h-3.5"></i>
-                        Matrix Table
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
-        
-        <!-- Intro & Search/Filter Bar -->
-        <div class="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="relative flex-1 max-w-md">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input 
-                    type="text" 
-                    id="search-input" 
-                    oninput="renderApp()" 
-                    placeholder="Search corridor, stair, refuge floor, toilet, turning radius..." 
-                    class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 shadow-sm transition-all"
-                >
-            </div>
-
-            <!-- Category Pills -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar" id="category-filters">
-                <!-- Populated by JS -->
-            </div>
-        </div>
-
-        <!-- Disclaimer Banner -->
-        <div class="mb-6 bg-amber-50 border border-amber-200/80 rounded-xl px-4 py-2.5 flex items-start sm:items-center gap-2.5 text-xs text-amber-900">
-            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0"></i>
-            <p>
-                <strong>Statutory Reference Guide:</strong> Values represent typical minimum/maximum baselines for standard commercial/residential occupancies. Always verify specific building classifications, amendments, and site conditions using the linked official source documents.
-            </p>
-        </div>
-
-        <!-- Dynamic Content Area -->
-        <div id="app-content" class="space-y-6">
-            <!-- Rendered by JavaScript -->
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <i data-lucide="scale" class="w-4 h-4 text-slate-400"></i>
-                <span>CodeLens — Architectural & Statutory Comparison Tool</span>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-4">
-                <a href="https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html" target="_blank" rel="noopener" class="hover:text-slate-900 underline decoration-slate-300">HK BD Codes</a>
-                <a href="https://www.mohurd.gov.cn/" target="_blank" rel="noopener" class="hover:text-slate-900 underline decoration-slate-300">CN MOHURD</a>
-                <a href="https://www1.bca.gov.sg/regulatory-info/building-control" target="_blank" rel="noopener" class="hover:text-slate-900 underline decoration-slate-300">SG BCA / SCDF</a>
-                <a href="https://www.gov.uk/government/collections/approved-documents" target="_blank" rel="noopener" class="hover:text-slate-900 underline decoration-slate-300">UK Approved Docs</a>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Detail / Source Modal -->
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="closeModalOnBackdrop(event)">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
-                <div>
-                    <span id="modal-category" class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></span>
-                    <h3 id="modal-title" class="text-lg font-bold text-slate-900 mt-0.5"></h3>
-                </div>
-                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div id="modal-body" class="p-6 overflow-y-auto space-y-4">
-                <!-- Populated by JS -->
-            </div>
-        </div>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <div class="logo">CL</div>
+      <div class="brand-txt">
+        <b>CodeLens</b>
+        <span id="tagline">HK · CN · SG · UK Building Code Comparator</span>
+      </div>
     </div>
+    <div class="top-actions">
+      <div class="lang-seg" role="tablist" aria-label="Language">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="tc">繁</button>
+        <button class="lang-btn" data-lang="sc">简</button>
+      </div>
+    </div>
+  </div>
+</header>
 
-    <script>
-        // ==========================================
-        // 1. JURISDICTION METADATA
-        // ==========================================
-        const JURISDICTIONS = {
-            hk: {
-                id: 'hk',
-                name: 'Hong Kong',
-                short: 'HK',
-                flag: '🇭🇰',
-                color: '#e11d48',
-                bgLight: 'bg-hk-50',
-                borderLight: 'border-hk-200',
-                textDark: 'text-hk-700',
-                badge: 'bg-rose-600 text-white',
-                pillActive: 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-200',
-                pillInactive: 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-rose-700',
-                authority: 'Buildings Department (BD) / FSD / Transport Dept'
-            },
-            cn: {
-                id: 'cn',
-                name: 'Mainland China',
-                short: 'CN',
-                flag: '🇨🇳',
-                color: '#dc2626',
-                bgLight: 'bg-cn-50',
-                borderLight: 'border-cn-200',
-                textDark: 'text-cn-700',
-                badge: 'bg-red-700 text-white',
-                pillActive: 'bg-red-700 text-white border-red-800 ring-2 ring-red-200',
-                pillInactive: 'bg-white text-slate-600 border-slate-200 hover:bg-red-50 hover:text-red-700',
-                authority: 'MOHURD (GB National Standards)'
-            },
-            sg: {
-                id: 'sg',
-                name: 'Singapore',
-                short: 'SG',
-                flag: '🇸🇬',
-                color: '#059669',
-                bgLight: 'bg-sg-50',
-                borderLight: 'border-sg-200',
-                textDark: 'text-sg-700',
-                badge: 'bg-emerald-600 text-white',
-                pillActive: 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-200',
-                pillInactive: 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700',
-                authority: 'BCA / SCDF / LTA'
-            },
-            uk: {
-                id: 'uk',
-                name: 'UK (England)',
-                short: 'UK',
-                flag: '🇬🇧',
-                color: '#2563eb',
-                bgLight: 'bg-uk-50',
-                borderLight: 'border-uk-200',
-                textDark: 'text-uk-700',
-                badge: 'bg-blue-600 text-white',
-                pillActive: 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-200',
-                pillInactive: 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700',
-                authority: 'MHCLG Approved Documents / BS'
-            }
-        };
+<main class="wrap">
+  <section class="lede">
+    <div class="stats">
+      <div class="stat"><b id="stat-a">4</b><span id="stat-a-l">Jurisdictions</span></div>
+      <div class="stat"><b id="stat-b"></b><span id="stat-b-l">Topics</span></div>
+      <div class="stat"><b id="stat-c"></b><span id="stat-c-l">Parameters</span></div>
+      <div class="stat"><b id="stat-d"></b><span id="stat-d-l">Showing</span></div>
+    </div>
+  </section>
 
-        // ==========================================
-        // 2. CATEGORIES
-        // ==========================================
-        const CATEGORIES = [
-            { id: 'all', name: 'All Aspects', icon: 'layers', desc: 'Overview of all statutory building regulations across HK, CN, SG, and UK.' },
-            { id: 'bfa', name: 'BFA & Accessibility', icon: 'accessibility', desc: 'Universal design, corridors, doors, ramps, and wheelchair turning circles.' },
-            { id: 'stairs', name: 'Stairs, Guards & Lifts', icon: 'trending-up', desc: 'Stair geometry, exit widths, number of staircases, and protective barriers.' },
-            { id: 'fire', name: 'Fire Safety & Escape', icon: 'flame', desc: 'Travel distances, refuge floors, and maximum fire compartment sizes.' },
-            { id: 'basement', name: 'Basement Design', icon: 'layers-3', desc: 'Subterranean egress, smoke control, waterproofing, and basement compartmentation.' },
-            { id: 'sanitary', name: 'Toilet & Sanitary', icon: 'droplets', desc: 'Accessible WC dimensions and statutory sanitary fitment ratios.' },
-            { id: 'parking', name: 'Carparking & Roads', icon: 'car', desc: 'Parking stalls, ratios by use, drive aisles, headroom, and fire engine turning radii.' },
-            { id: 'envelope', name: 'Envelope, Setback & Spatial', icon: 'building-2', desc: 'Ceiling heights, daylight ratios, floorplate proportions, building separation, and setbacks.' },
-            { id: 'sustainability', name: 'Sustainability & Green Ratio', icon: 'leaf', desc: 'Energy codes, OTTV/ETTV, green ratings, and greenery/landscape ratios.' }
-        ];
+  <section class="controls">
+    <div class="ctrl-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search corridor, stair, refuge, U-value..." />
+      </div>
+      <div class="juris-pills" id="juris-pills"></div>
+      <div class="view-seg" role="tablist" aria-label="View mode">
+        <button class="view-btn active" data-view="cards">▦ Cards</button>
+        <button class="view-btn" data-view="matrix">▤ Matrix</button>
+      </div>
+    </div>
+    <div class="cat-pills" id="cat-pills"></div>
+  </section>
 
-        // ==========================================
-        // 3. COMPREHENSIVE REGULATIONS DATABASE
-        // ==========================================
-        const REGULATIONS = [
-            // --- BFA & ACCESSIBILITY ---
-            {
-                id: 'bfa-corridor',
-                category: 'bfa',
-                title: 'Accessible Corridor Clear Width (Min)',
-                subtitle: 'Minimum unobstructed clear width for barrier-free circulation routes',
-                unit: 'mm',
-                maxVisual: 1800,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1,050 mm (1,200 mm pref.)',
-                        numeric: 1050,
-                        detail: 'Minimum clear width of accessible route/corridor is 1,050 mm (1,500 mm × 1,500 mm passing space required where two wheelchairs pass).',
-                        clause: 'BFA 2008, Div. 5, Reg. 12',
-                        sourceTitle: 'BD Design Manual: Barrier Free Access 2008',
-                        sourceUrl: 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html'
-                    },
-                    cn: {
-                        value: '1,200–1,500 mm',
-                        numeric: 1200,
-                        detail: 'Accessible indoor corridors: min 1,200 mm (1,500 mm in major public buildings / 1,800 mm for two-way wheelchair passing).',
-                        clause: 'GB 55019-2021, Cl. 2.2.2',
-                        sourceTitle: 'GB 55019-2021 General Code for Accessibility',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '1,200 mm (1,500 mm pref.)',
-                        numeric: 1200,
-                        detail: 'Minimum clear corridor width 1,200 mm. Passing spaces of 1,800 mm × 1,800 mm required at reasonable intervals.',
-                        clause: 'BCA Accessibility Code 2019, Cl. 3.2',
-                        sourceTitle: 'BCA Code on Accessibility in the Built Environment',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/universal-design-and-accessibility'
-                    },
-                    uk: {
-                        value: '1,200 mm (1,500 mm ideal)',
-                        numeric: 1200,
-                        detail: 'Minimum unobstructed corridor width 1,200 mm (1,500 mm preferred for two-way passing or 1,800 mm passing places every 20 m).',
-                        clause: 'Approved Document M (Vol 2), Cl. 3.14',
-                        sourceTitle: 'UK Gov Approved Document M (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m'
-                    }
-                }
-            },
-            {
-                id: 'bfa-ramp',
-                category: 'bfa',
-                title: 'Accessible Ramp Gradient (Max)',
-                subtitle: 'Maximum allowable slope ratio for wheelchair ramps without power assistance',
-                unit: '1:X',
-                maxVisual: 20,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1 : 12',
-                        numeric: 12,
-                        detail: 'Max gradient 1:12 (max rise 750 mm per flight). Horizontal landing of min 1,200 mm at top/bottom; handrails both sides.',
-                        clause: 'BFA 2008, Div. 4, Reg. 9',
-                        sourceTitle: 'BD Design Manual: Barrier Free Access 2008',
-                        sourceUrl: 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html'
-                    },
-                    cn: {
-                        value: '1 : 12 (1 : 20 outdoor)',
-                        numeric: 12,
-                        detail: 'Wheelchair ramp slope ≤ 1:12 (max rise 750 mm per run); outdoor pedestrian ramps ≤ 1:20. Min clear width 1,200 mm.',
-                        clause: 'GB 55019-2021, Cl. 2.4.2',
-                        sourceTitle: 'GB 55019-2021 General Code for Accessibility',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '1 : 12',
-                        numeric: 12,
-                        detail: 'Max gradient 1:12 for rise ≤ 200 mm (1:14 to 1:12 for longer ramps with landings every 9 m horizontal run).',
-                        clause: 'BCA Accessibility Code 2019, Cl. 3.4',
-                        sourceTitle: 'BCA Code on Accessibility in the Built Environment',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/universal-design-and-accessibility'
-                    },
-                    uk: {
-                        value: '1 : 12 to 1 : 20',
-                        numeric: 15,
-                        detail: 'Tiered by going length: 1:12 max for going ≤ 2 m; 1:15 for ≤ 5 m; 1:20 for ≤ 10 m. Intermediate landings min 1,200 mm.',
-                        clause: 'Approved Document M (Vol 2), Table 1',
-                        sourceTitle: 'UK Gov Approved Document M (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m'
-                    }
-                }
-            },
-            {
-                id: 'bfa-turning',
-                category: 'bfa',
-                title: 'Wheelchair Turning Circle (Min)',
-                subtitle: 'Minimum unobstructed diameter for a 180°–360° wheelchair turn',
-                unit: 'mm',
-                maxVisual: 2000,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: 'Ø 1,500 mm',
-                        numeric: 1500,
-                        detail: 'Minimum clear turning space of 1,500 mm × 1,500 mm inside accessible toilets, lift lobbies, and corridor ends.',
-                        clause: 'BFA 2008, Div. 5 & 11',
-                        sourceTitle: 'BD Design Manual: Barrier Free Access 2008',
-                        sourceUrl: 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html'
-                    },
-                    cn: {
-                        value: 'Ø 1,500 mm',
-                        numeric: 1500,
-                        detail: 'Min turning diameter 1,500 mm in front of doors, inside accessible WCs, and at dead-end accessible corridors.',
-                        clause: 'GB 55019-2021, Cl. 2.1.3',
-                        sourceTitle: 'GB 55019-2021 General Code for Accessibility',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: 'Ø 1,500 mm (1,800 mm WC)',
-                        numeric: 1500,
-                        detail: 'Standard turning circle Ø 1,500 mm; BCA recommends 1,800 mm × 1,800 mm inside high-traffic lobbies and large accessible WCs.',
-                        clause: 'BCA Accessibility Code 2019, Cl. 2.3',
-                        sourceTitle: 'BCA Code on Accessibility in the Built Environment',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/universal-design-and-accessibility'
-                    },
-                    uk: {
-                        value: 'Ø 1,500 mm',
-                        numeric: 1500,
-                        detail: 'Min 1,500 mm × 1,500 mm clear turning space (1,800 mm preferred in principal circulation zones and entrance lobbies).',
-                        clause: 'Approved Document M (Vol 2), Cl. 3.14',
-                        sourceTitle: 'UK Gov Approved Document M (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m'
-                    }
-                }
-            },
+  <section class="grid" id="grid"></section>
+</main>
 
-            // --- STAIRS, GUARDS & LIFTS ---
-            {
-                id: 'stair-riser',
-                category: 'stairs',
-                title: 'Stair Riser Height (Max) & Going (Min)',
-                subtitle: 'Maximum allowable step riser height for primary escape/public stairs',
-                unit: 'mm',
-                maxVisual: 220,
-                visualType: 'stair',
-                data: {
-                    hk: {
-                        value: '175 mm max (225 going)',
-                        numeric: 175,
-                        detail: 'Max riser 175 mm; min tread/going 225 mm. Max 16 risers per flight without a landing (min clear width 1,050 mm).',
-                        clause: 'B(C)R Reg. 41 / CoP FS 2011',
-                        sourceTitle: 'BD Code of Practice for Fire Safety',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: '160–175 mm max',
-                        numeric: 165,
-                        detail: 'Public buildings: max riser 150–160 mm, min tread 280–300 mm. Residential escape stairs: max riser 175 mm, min tread 260 mm.',
-                        clause: 'GB 50352-2019, Table 6.8.10',
-                        sourceTitle: 'GB 50352 Uniform Standard for Design of Civil Buildings',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '175 mm max (250 going)',
-                        numeric: 175,
-                        detail: 'Max riser 175 mm; min tread 250 mm (275 mm for public/institutional stairs). Max 16 risers per flight.',
-                        clause: 'BCA Approved Document, Section E',
-                        sourceTitle: 'BCA Approved Document (Acceptable Solutions)',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/building-control-act-and-regulations/approved-document'
-                    },
-                    uk: {
-                        value: '170–190 mm max',
-                        numeric: 170,
-                        detail: 'Utility/office/public escape stairs: max riser 170 mm (250 mm min going) under AD K; residential private max 220 mm.',
-                        clause: 'Approved Document K, Table 1.1',
-                        sourceTitle: 'UK Gov Approved Document K (Protection from Falling)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/protection-from-falling-collision-and-impact-approved-document-k'
-                    }
-                }
-            },
-            {
-                id: 'stair-count',
-                category: 'stairs',
-                title: 'Minimum Number of Escape Staircases',
-                subtitle: 'Height and occupant load triggers requiring 2+ independent exit staircases',
-                unit: 'stairs',
-                maxVisual: 4,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '2 stairs (≥ 6 storeys / > 17 m)',
-                        numeric: 2,
-                        detail: 'Single staircase allowed only for low-rise buildings (≤ 6 storeys, floor height ≤ 17 m, small floor area). High-rises require ≥ 2 protected stairs.',
-                        clause: 'CoP FS 2011, Part B, Cl. B8.1',
-                        sourceTitle: 'BD Code of Practice for Fire Safety',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: '2 stairs (General Rule)',
-                        numeric: 2,
-                        detail: 'Minimum 2 exit staircases per fire compartment. Single stair allowed only for small residential/public buildings within strict height & area limits.',
-                        clause: 'GB 50016-2014 (2018), Cl. 5.5.8 & 5.5.25',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '2 stairs (> 24 m or > 60 pax)',
-                        numeric: 2,
-                        detail: 'Min 2 independent exit staircases required for buildings > 24 m habitable height, or when occupant load per storey exceeds 60 persons.',
-                        clause: 'Fire Code 2023, Cl. 2.2.11',
-                        sourceTitle: 'SCDF Fire Code 2023',
-                        sourceUrl: 'https://www.scdf.gov.sg/firecode'
-                    },
-                    uk: {
-                        value: '2 stairs (> 18 m Residential)',
-                        numeric: 2,
-                        detail: 'Following Building Safety updates, new residential buildings ≥ 18 m require a second staircase. Commercial buildings trigger 2 stairs at > 60 persons or dead-end limits.',
-                        clause: 'Approved Document B (2024 Update)',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
-            {
-                id: 'stair-barrier',
-                category: 'stairs',
-                title: 'Protective Barrier / Balustrade Height (Min)',
-                subtitle: 'Minimum guardrail height for balconies, landings, and atrium voids',
-                unit: 'mm',
-                maxVisual: 1200,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1,100 mm',
-                        numeric: 1100,
-                        detail: 'Min 1,100 mm protective barrier height above floor/landing level (max 100 mm clear spacing between bars; non-climbable zone).',
-                        clause: 'B(C)R Reg. 8',
-                        sourceTitle: 'Cap. 123B Building (Construction) Regulations',
-                        sourceUrl: 'https://www.elegislation.gov.hk/hk/cap123B'
-                    },
-                    cn: {
-                        value: '1,050–1,100 mm',
-                        numeric: 1100,
-                        detail: 'Residential balconies ≤ 24 m: min 1,050 mm; > 24 m: min 1,100 mm. Public atrium/high-rise voids ≥ 1,100–1,200 mm; bar gap ≤ 110 mm.',
-                        clause: 'GB 50352-2019, Cl. 6.7.3',
-                        sourceTitle: 'GB 50352 Uniform Standard for Design of Civil Buildings',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '1,000 mm (1,100 mm void)',
-                        numeric: 1000,
-                        detail: 'Min 1,000 mm height for balconies and landings (900 mm on stair flights); max 100 mm sphere gap rule applies.',
-                        clause: 'BCA Approved Document, Section H',
-                        sourceTitle: 'BCA Approved Document (Safety from Falling)',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/building-control-act-and-regulations/approved-document'
-                    },
-                    uk: {
-                        value: '1,100 mm (900 mm stair)',
-                        numeric: 1100,
-                        detail: 'External balconies, landings & roofs: min 1,100 mm; internal stair flights: min 900 mm. Must prevent passage of a 100 mm sphere.',
-                        clause: 'Approved Document K, Table 3.1',
-                        sourceTitle: 'UK Gov Approved Document K',
-                        sourceUrl: 'https://www.gov.uk/government/publications/protection-from-falling-collision-and-impact-approved-document-k'
-                    }
-                }
-            },
+<div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-h">
+      <div>
+        <h2 id="m-title"></h2>
+        <p id="m-sub"></p>
+      </div>
+      <button class="modal-x" id="m-close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-b" id="m-body"></div>
+  </div>
+</div>
 
-            // --- FIRE SAFETY & ESCAPE ---
-            {
-                id: 'fire-travel-deadend',
-                category: 'fire',
-                title: 'Dead-End (Single-Direction) Travel Distance',
-                subtitle: 'Max escape distance where occupants can only move in one direction (office/commercial)',
-                unit: 'm',
-                maxVisual: 30,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '18 m (24 m sprinklered)',
-                        numeric: 18,
-                        detail: 'Office/commercial dead-end max 18 m (increased to 24 m with automatic sprinklers; 18 m for residential corridors).',
-                        clause: 'CoP FS 2011, Table B2',
-                        sourceTitle: 'BD Code of Practice for Fire Safety',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: '20 m (25 m sprinklered)',
-                        numeric: 20,
-                        detail: 'High-rise office dead-end corridor distance max 20 m (25 m if fully sprinklered). Residential dead-end max 20 m.',
-                        clause: 'GB 50016-2014 (2018), Table 5.5.17',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '15 m (20 m sprinklered)',
-                        numeric: 15,
-                        detail: 'One-way escape travel distance in offices/shops: max 15 m unsprinklered, 20 m sprinklered (15 m residential common corridor).',
-                        clause: 'Fire Code 2023, Table 2.2A',
-                        sourceTitle: 'SCDF Fire Code 2023',
-                        sourceUrl: 'https://www.scdf.gov.sg/firecode'
-                    },
-                    uk: {
-                        value: '18 m (Direct / Actual)',
-                        numeric: 18,
-                        detail: 'Single-direction travel distance for offices: max 18 m actual travel distance (measured along walking route).',
-                        clause: 'Approved Document B (Vol 2), Table 2.1',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
-            {
-                id: 'fire-refuge',
-                category: 'fire',
-                title: 'Refuge Floor Interval (High-Rise)',
-                subtitle: 'Vertical storey interval requiring a dedicated open-sided refuge floor',
-                unit: 'storeys',
-                maxVisual: 30,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: 'Every 20–25 storeys',
-                        numeric: 20,
-                        detail: 'Mandatory for buildings > 25 storeys (industrial > 20 storeys). Max 20 storeys between refuge floors (25 storeys for domestic).',
-                        clause: 'CoP FS 2011, Part B, Cl. B18.1',
-                        sourceTitle: 'BD Code of Practice for Fire Safety',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: 'Every 50 m (Height > 100 m)',
-                        numeric: 16,
-                        detail: 'Mandatory for public buildings > 100 m height. Vertical distance from ground/next refuge floor must not exceed 50 m (~12–15 storeys).',
-                        clause: 'GB 50016-2014 (2018), Cl. 5.5.23',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: 'Every 20 storeys (> 40 storeys)',
-                        numeric: 20,
-                        detail: 'Required in buildings exceeding 40 storeys (non-residential) or specific super high-rises, spaced at intervals of not more than 20 storeys.',
-                        clause: 'Fire Code 2023, Cl. 2.2.15',
-                        sourceTitle: 'SCDF Fire Code 2023',
-                        sourceUrl: 'https://www.scdf.gov.sg/firecode'
-                    },
-                    uk: {
-                        value: 'Not Mandated (Evac Strategy)',
-                        numeric: 4,
-                        detail: 'Full refuge floors are generally not mandated; UK relies on protected stair lobbies, evacuation lifts, and stay-put or phased evacuation.',
-                        clause: 'Approved Document B / BS 9999',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
-            {
-                id: 'fire-compartment',
-                category: 'fire',
-                title: 'Fire Compartment Size (Max Area)',
-                subtitle: 'Maximum allowable floor area per fire compartment (office/commercial, sprinklered)',
-                unit: 'm²',
-                maxVisual: 6000,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '7,000 m² (28,000 m³)',
-                        numeric: 5800,
-                        detail: 'Standard compartment max 28,000 m³ (or ~7,000 m² at 4 m height) for commercial/office; basements strictly capped smaller (typically 10,500 m³).',
-                        clause: 'CoP FS 2011, Part C, Cl. C3.1',
-                        sourceTitle: 'BD Code of Practice for Fire Safety (Part C)',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: '3,000 m² (High-Rise)',
-                        numeric: 3000,
-                        detail: 'High-rise Class I/II public buildings: max 1,500 m² unsprinklered, doubled to 3,000 m² when fully protected by automatic sprinklers.',
-                        clause: 'GB 50016-2014 (2018), Table 5.3.1',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '4,000 m² (15,000 m³)',
-                        numeric: 4000,
-                        detail: 'Office/commercial compartmentation capped at 4,000 m² floor area and 15,000 m³ cubical extent (lower limits for basements).',
-                        clause: 'Fire Code 2023, Table 3.2A',
-                        sourceTitle: 'SCDF Fire Code 2023',
-                        sourceUrl: 'https://www.scdf.gov.sg/firecode'
-                    },
-                    uk: {
-                        value: 'No Limit (Offices > 18 m)',
-                        numeric: 5000,
-                        detail: 'In England, offices have no max compartment floor area limit (each floor is a compartment ≥ 18 m). Shops capped at 2,000 m² unsprinklered (unlimited sprinklered).',
-                        clause: 'Approved Document B (Vol 2), Table 8.1',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
+<footer>
+  <div class="wrap">CodeLens — Indicative statutory reference for early-stage architectural coordination. Always verify current editions, practice notes, and local authority determinations.</div>
+</footer>
 
-            // --- BASEMENT DESIGN ---
-            {
-                id: 'basement-compartment',
-                category: 'basement',
-                title: 'Basement Fire Compartment & Depth',
-                subtitle: 'Maximum fire compartment area for basements (sprinklered) & egress restrictions',
-                unit: 'm²',
-                maxVisual: 4000,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '10,500 m³ (~2,500 m²)',
-                        numeric: 2500,
-                        detail: 'Basement compartments strictly limited to max 10,500 m³ volume (or ~2,500 m²). Requires mechanical smoke extraction & fireman’s lift access.',
-                        clause: 'CoP FS 2011, Part C, Cl. C3.1 & C11',
-                        sourceTitle: 'BD Code of Practice for Fire Safety',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: '1,000 m² (2,000 m² carpark)',
-                        numeric: 1000,
-                        detail: 'General basement max 500 m² (1,000 m² sprinklered). Underground garages max 2,000 m² (4,000 m² sprinklered). Habitable uses banned below B2.',
-                        clause: 'GB 50016-2014 (2018), Cl. 5.3.1 & 5.4.4',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '2,000 m² (7,500 m³)',
-                        numeric: 2000,
-                        detail: 'Basement storeys capped at max 2,000 m² / 7,500 m³ per compartment (automatic sprinklers mandatory for basement areas > 100 m²).',
-                        clause: 'Fire Code 2023, Table 3.2A',
-                        sourceTitle: 'SCDF Fire Code 2023',
-                        sourceUrl: 'https://www.scdf.gov.sg/firecode'
-                    },
-                    uk: {
-                        value: 'Every floor ≥ 10 m depth',
-                        numeric: 2000,
-                        detail: 'Any basement floor > 10 m below ground requires compartmentation and sprinklers; smoke ventilation shafts mandatory per AD B Sec. 18.',
-                        clause: 'Approved Document B (Vol 2), Sec. 8 & 18',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
-            {
-                id: 'basement-headroom',
-                category: 'basement',
-                title: 'Basement Clear Headroom & Waterproofing',
-                subtitle: 'Minimum vehicular/car park clear height under beams, ducts & sprinklers',
-                unit: 'mm',
-                maxVisual: 2600,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '2,100–2,400 mm',
-                        numeric: 2400,
-                        detail: 'Private car parks min 2,100 mm clear (2,400 mm preferred / 2,400–2,600 mm for accessible vans). Waterproofing to BS 8102 principles.',
-                        clause: 'TPDM Vol 7 / PNAP APP-111',
-                        sourceTitle: 'HK Transport Planning & Design Manual',
-                        sourceUrl: 'https://www.td.gov.hk/en/publications_and_press_releases/publications/index.html'
-                    },
-                    cn: {
-                        value: '2,200 mm (min clear)',
-                        numeric: 2200,
-                        detail: 'Underground car park min clear height 2,200 mm below pipes/beams for cars (3,600 mm for fire trucks). Mandatory Grade 1/2 waterproofing.',
-                        clause: 'JGJ 100-2015, Cl. 4.1.11 / GB 50108',
-                        sourceTitle: 'JGJ 100 Code for Design of Parking Garage Building',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '2,200 mm (2,400 mm BFA)',
-                        numeric: 2200,
-                        detail: 'Min 2,200 mm clear height in car parks; min 2,400 mm required for accessible (handicapped) parking lots and approach routes.',
-                        clause: 'LTA COP on Vehicle Parking Provision',
-                        sourceTitle: 'LTA Vehicle Parking Provision COP',
-                        sourceUrl: 'https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_matters/development_construction_resources.html'
-                    },
-                    uk: {
-                        value: '2,100 mm (2,300 mm BFA)',
-                        numeric: 2100,
-                        detail: 'Min 2,100 mm clear headroom for standard car parks (2,300–2,600 mm for accessible bays). Waterproofing strictly per BS 8102:2022.',
-                        clause: 'BS 8102:2022 / AD M Vol 2',
-                        sourceTitle: 'UK Gov Approved Document M / BS 8102',
-                        sourceUrl: 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m'
-                    }
-                }
-            },
+<script>
+const UI = {
+  tagline: { en: 'HK · CN · SG · UK Building Code Comparator', tc: '港・中・新・英 建築法規對照工具', sc: '港・中・新・英 建筑法规对照工具' },
+  statJuris: { en: 'Jurisdictions', tc: '司法管轄區', sc: '司法管辖区' },
+  statTopics: { en: 'Subject Areas', tc: '主題範疇', sc: '主题范畴' },
+  statParams: { en: 'Requirements', tc: '法規要求', sc: '法规要求' },
+  statShowing: { en: 'Data Points', tc: '對照數據點', sc: '对照数据点' },
+  allCats: { en: 'All aspects', tc: '全部範疇', sc: '全部范畴' },
+  searchPh: { en: 'Search corridor, stair, refuge, U-value...', tc: '搜尋走廊、樓梯、庇護層、U值...', sc: '搜索走廊、楼梯、避难层、U值...' },
+  compare: { en: 'Compare', tc: '詳情', sc: '详情' },
+  noMatch: { en: 'No regulations match your filter.', tc: '沒有符合篩選條件的法規。', sc: '没有符合筛选条件的法规。' }
+};
 
-            // --- TOILET & SANITARY ---
-            {
-                id: 'sanitary-wc',
-                category: 'sanitary',
-                title: 'Accessible Unisex WC Clear Dimensions',
-                subtitle: 'Minimum internal width × depth of an independent barrier-free toilet room',
-                unit: 'mm',
-                maxVisual: 2500,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1,500 × 1,750 mm',
-                        numeric: 1750,
-                        detail: 'Internal clear dimensions min 1,500 mm × 1,750 mm (outward-opening door min 850 mm clear width). Grab rails & emergency call bell mandatory.',
-                        clause: 'BFA 2008, Div. 11, Reg. 39',
-                        sourceTitle: 'BD Design Manual: Barrier Free Access 2008',
-                        sourceUrl: 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html'
-                    },
-                    cn: {
-                        value: '2,000 × 1,500 mm',
-                        numeric: 2000,
-                        detail: 'Independent accessible toilet min area ≥ 4.0 m² (typically 2,000 mm × 1,500 mm or 1,800 mm × 1,800 mm) with outward/sliding door.',
-                        clause: 'GB 55019-2021, Cl. 2.7.4',
-                        sourceTitle: 'GB 55019-2021 General Code for Accessibility',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '1,750 × 1,750 mm',
-                        numeric: 1750,
-                        detail: 'Individual accessible washroom min 1,750 mm × 1,750 mm clear (outward-opening or sliding door min 850 mm clear).',
-                        clause: 'BCA Accessibility Code 2019, Cl. 5.5',
-                        sourceTitle: 'BCA Code on Accessibility in the Built Environment',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/universal-design-and-accessibility'
-                    },
-                    uk: {
-                        value: '1,500 × 2,200 mm',
-                        numeric: 2200,
-                        detail: 'Unisex corner-layout wheelchair-accessible WC: min 1,500 mm wide × 2,200 mm deep to permit side and front transfer.',
-                        clause: 'Approved Document M (Vol 2), Fig. 18',
-                        sourceTitle: 'UK Gov Approved Document M (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m'
-                    }
-                }
-            },
-            {
-                id: 'sanitary-ratios',
-                category: 'sanitary',
-                title: 'Sanitary Fitment Ratios (Office)',
-                subtitle: 'Typical statutory WC/urinal provision ratios for commercial office buildings',
-                unit: 'pax/WC',
-                maxVisual: 100,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1 WC per 25F / 50M + Urinal',
-                        numeric: 70,
-                        detail: 'Assumes 1:1 male/female ratio at 9 m²/person. Female WC ratio significantly boosted under Cap. 123I (2015 amendment).',
-                        clause: 'B(SS)R Cap. 123I, Table 1',
-                        sourceTitle: 'Cap. 123I Building (Standards of Sanitary Fitments)',
-                        sourceUrl: 'https://www.elegislation.gov.hk/hk/cap123I'
-                    },
-                    cn: {
-                        value: '1 WC per 20–25F / 35–40M',
-                        numeric: 80,
-                        detail: 'Standard office provision: female-to-male WC fixture ratio ≥ 3:2 in public buildings (per GB 50352 & CJJ 14).',
-                        clause: 'GB 50352-2019 / CJJ 14-2016',
-                        sourceTitle: 'GB 50352 Uniform Standard for Design of Civil Buildings',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '1 WC per 20F / 35M + Urinal',
-                        numeric: 75,
-                        detail: 'NEA Code of Practice on Environmental Health prescribes tiered tables for offices, retail, and dining (min 1 accessible WC per floor/cluster).',
-                        clause: 'NEA COP on Environmental Health',
-                        sourceTitle: 'NEA Code of Practice on Environmental Health',
-                        sourceUrl: 'https://www.nea.gov.sg/our-services/public-cleanliness/environmental-sanitation'
-                    },
-                    uk: {
-                        value: 'BS 6465-1 (1 per 15–25 pax)',
-                        numeric: 85,
-                        detail: 'No fixed numeric table in Approved Document G; BS 6465-1 governs (typically 1 WC per 15–20 females and 1 WC + urinal per 25–30 males).',
-                        clause: 'Approved Document G / BS 6465-1',
-                        sourceTitle: 'UK Gov Approved Document G (Sanitation)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/sanitation-hot-water-safety-and-water-efficiency-approved-document-g'
-                    }
-                }
-            },
+const JURIS = {
+  hk: { id:'hk', flag:'🇭🇰', color:'#be123c', short:{en:'HK',tc:'香港',sc:'香港'}, name:{en:'Hong Kong',tc:'香港',sc:'香港'} },
+  cn: { id:'cn', flag:'🇨🇳', color:'#c2410c', short:{en:'CN',tc:'中國',sc:'中国'}, name:{en:'Mainland China',tc:'中國內地',sc:'中国内地'} },
+  sg: { id:'sg', flag:'🇸🇬', color:'#0f766e', short:{en:'SG',tc:'新加坡',sc:'新加坡'}, name:{en:'Singapore',tc:'新加坡',sc:'新加坡'} },
+  uk: { id:'uk', flag:'🇬🇧', color:'#1d4ed8', short:{en:'UK',tc:'英國',sc:'英国'}, name:{en:'England (UK)',tc:'英國（英格蘭）',sc:'英国（英格兰）'} }
+};
 
-            // --- CARPARKING & ROADS ---
-            {
-                id: 'parking-ratios',
-                category: 'parking',
-                title: 'Car Parking Count by Building Use',
-                subtitle: 'Typical statutory/guideline provision ratios for Residential vs. Office/Commercial',
-                unit: 'bays/unit or m²',
-                maxVisual: 100,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1 per 6–9 flats / 150–200 m² GFA',
-                        numeric: 65,
-                        detail: 'HKPSG sets tiered ratios by flat size & transit access (PTAL). Private housing: ~1 per 6–9 flats (smaller units lower). Office: 1 per 150–200 m² GFA (low-end in CBD/MTR zones).',
-                        clause: 'HKPSG Chapter 8, Tables 7 & 9',
-                        sourceTitle: 'HK Planning Standards & Guidelines (Ch. 8)',
-                        sourceUrl: 'https://www.pland.gov.hk/pland_en/tech_doc/hkpsg/full/pdf/ch8.pdf'
-                    },
-                    cn: {
-                        value: '0.8–1.2/flat | 0.8–1.0/100 m²',
-                        numeric: 90,
-                        detail: 'National/local quotas: Residential typically 0.8–1.2 bays per household (up to 1.5 for large flats). Office/Commercial: ~0.8–1.0 bays per 100 m² GFA.',
-                        clause: 'GB 50180-2018 / Local City Planning Codes',
-                        sourceTitle: 'GB 50180-2018 Urban Residential Planning',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: 'Range-Based (Lower & Upper Bound)',
-                        numeric: 55,
-                        detail: 'LTA uses Range-Based Parking Standards (RPBS) by zone (Zone 1–3). Residential: ~0.5–0.8 lots/unit in Zone 1–2 (higher outside core). Office: 1 per 180–450 m² GFA.',
-                        clause: 'LTA COP on Vehicle Parking Provision (RPBS)',
-                        sourceTitle: 'LTA Vehicle Parking Provision COP',
-                        sourceUrl: 'https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_matters/development_construction_resources.html'
-                    },
-                    uk: {
-                        value: 'Local Plan (Max / Car-Free in Core)',
-                        numeric: 40,
-                        detail: 'No fixed national minimum. Inner London/PTAL 5–6 enforces "car-free" residential (0 bays + blue badge) and max 1 per 1,000–1,500 m² for offices; suburban councils set higher caps.',
-                        clause: 'NPPF / London Plan Policy T6.1 & T6.2',
-                        sourceTitle: 'The London Plan (Parking Standards)',
-                        sourceUrl: 'https://www.london.gov.uk/programmes-strategies/planning/london-plan'
-                    }
-                }
-            },
-            {
-                id: 'road-eva-turning',
-                category: 'parking',
-                title: 'Fire Engine Access (EVA) Turning Radius',
-                subtitle: 'Minimum outer turning circle / radius for fire appliance access roads',
-                unit: 'm (outer)',
-                maxVisual: 15,
-                visualType: 'radius',
-                data: {
-                    hk: {
-                        value: '11.5–12.0 m (R)',
-                        numeric: 12.0,
-                        detail: 'Min clear carriageway width 6.0 m (7.3 m for turntable ladder). Outer turning radius typically ≥ 11.5 m – 12.0 m (internal min 4.5 m).',
-                        clause: 'CoP FS 2011, Part D, Section 2',
-                        sourceTitle: 'BD Code of Practice for Fire Safety (Part D)',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/code-and-design-manuals/fs_code2011.pdf'
-                    },
-                    cn: {
-                        value: '12.0 m (R)',
-                        numeric: 12.0,
-                        detail: 'Fire lane net width ≥ 4.0 m. Turning radius ≥ 9.0 m for normal fire trucks; ≥ 12.0 m for high-rise aerial ladder trucks (up to 18 m for super high-rise).',
-                        clause: 'GB 50016-2014 (2018), Cl. 7.1.8',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '10.5 m (R)',
-                        numeric: 10.5,
-                        detail: 'Fire engine accessway width ≥ 6.0 m. Minimum outer turning radius 10.5 m (U-turn) with inner radius min 4.5 m.',
-                        clause: 'Fire Code 2023, Cl. 4.2.2',
-                        sourceTitle: 'SCDF Fire Code 2023',
-                        sourceUrl: 'https://www.scdf.gov.sg/firecode'
-                    },
-                    uk: {
-                        value: '10.0 m (R)',
-                        numeric: 10.0,
-                        detail: 'Pump appliance: min carriageway width 3.7 m (gate 3.1 m). Min turning circle between kerbs 16.8 m (walls 19.2 m, i.e. ~9.6–10 m outer R).',
-                        clause: 'Approved Document B (Vol 2), Table 15.2',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
-            {
-                id: 'parking-ramp-gradient',
-                category: 'parking',
-                title: 'Car Park Ramp Gradient (Straight vs. Helical)',
-                subtitle: 'Maximum vehicular ramp slopes for private cars & goods vehicles (with transitions)',
-                unit: '%',
-                maxVisual: 20,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '1:8 (12.5%) Str / 1:10 (10%) Helical',
-                        numeric: 12.5,
-                        detail: 'Straight ramp max 1:8 (12.5%; up to 1:6 short runs with transition 1:12–1:16). Helical/curved ramp max 1:10 (10% at centreline); goods vehicle ramps max 1:10 (1:12 pref.).',
-                        clause: 'TPDM Vol 7, Ch. 7 / B(P)R',
-                        sourceTitle: 'HK Transport Planning & Design Manual',
-                        sourceUrl: 'https://www.td.gov.hk/en/publications_and_press_releases/publications/index.html'
-                    },
-                    cn: {
-                        value: '15% Str / 12% Helical (≤ 10% HGV)',
-                        numeric: 15,
-                        detail: 'Straight ramps for private cars: max 15% (transition ≤ 7.5% for 3.6 m). Helical/curved ramps: max 12% (measured along inner curve). Large buses/HGVs: max 10%.',
-                        clause: 'JGJ 100-2015, Table 4.3.7',
-                        sourceTitle: 'JGJ 100 Code for Design of Parking Garage Building',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '1:8.3 (12%) Str / 1:10 (10%) Curved',
-                        numeric: 12,
-                        detail: 'Straight ramps: max 1:8.3 (12%) preferred (absolute max 1:6 for short ramps with 1:12 transition). Curved/helical ramps: max 1:10 (10%); heavy vehicles max 1:12 (8.3%).',
-                        clause: 'LTA COP on Vehicle Parking Provision',
-                        sourceTitle: 'LTA Vehicle Parking Provision COP',
-                        sourceUrl: 'https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_matters/development_construction_resources.html'
-                    },
-                    uk: {
-                        value: '1:10 (10%) Str / 1:12 (8.3%) Helical',
-                        numeric: 10,
-                        detail: 'IStructE / BS 8300: straight ramps max 1:10 (10%, absolute max 1:6.6 / 15% with 1:20 transitions). Helical/curved ramps max 1:12 (8.3%); HGVs max 1:12–1:15.',
-                        clause: 'IStructE Design Recs / BS 8300',
-                        sourceTitle: 'UK Gov Approved Document M / BS 8300',
-                        sourceUrl: 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m'
-                    }
-                }
-            },
-            {
-                id: 'parking-clear-height',
-                category: 'parking',
-                title: 'Vehicular Clear Height by Vehicle Type',
-                subtitle: 'Minimum unobstructed headroom under beams, ducts & sprinklers for Cars, Vans & HGVs',
-                unit: 'm',
-                maxVisual: 5.0,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '2.1 m Car | 3.6 m LGV | 4.7 m HGV',
-                        numeric: 4.7,
-                        detail: 'Private car: min 2.1 m (2.4 m preferred / 2.4–2.6 m BFA). Light goods vehicle (LGV): 3.6 m. Heavy goods vehicle (HGV) / container / EVA: min 4.5–4.7 m.',
-                        clause: 'TPDM Vol 7 / CoP FS 2011 Part D',
-                        sourceTitle: 'HK Transport Planning & Design Manual',
-                        sourceUrl: 'https://www.td.gov.hk/en/publications_and_press_releases/publications/index.html'
-                    },
-                    cn: {
-                        value: '2.2 m Car | 2.8–3.5 m Van | 4.0 m Fire/HGV',
-                        numeric: 4.0,
-                        detail: 'Micro/sedan cars: min 2.2 m clear below pipes/beams. SUV/light vans: 2.8–3.5 m. Fire lanes & large trucks/HGVs: min 4.0 m (4.5 m for large containers).',
-                        clause: 'JGJ 100-2015, Cl. 4.1.11 / GB 50016',
-                        sourceTitle: 'JGJ 100 Code for Design of Parking Garage Building',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '2.2 m Car | 2.4 m BFA | 4.2–4.5 m HGV',
-                        numeric: 4.5,
-                        detail: 'Private cars: min 2.2 m. Accessible (BFA) lots & route: min 2.4 m. Rigid trucks/buses: 4.2 m. Fire engine accessway (EVA) & articulated trucks: min 4.5 m.',
-                        clause: 'LTA COP / SCDF Fire Code Cl. 4.2',
-                        sourceTitle: 'LTA Vehicle Parking Provision COP',
-                        sourceUrl: 'https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_matters/development_construction_resources.html'
-                    },
-                    uk: {
-                        value: '2.1 m Car | 2.6 m BFA | 4.2–5.0 m HGV',
-                        numeric: 4.5,
-                        detail: 'Standard cars: min 2.1 m. High-top accessible vans: 2.6 m. Fire appliances (AD B): min 3.7–4.0 m. HGVs / loading bays: min 4.2–5.0 m clear.',
-                        clause: 'IStructE / AD B Table 15.2 / AD M',
-                        sourceTitle: 'UK Gov Approved Document B (Vol 2)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/fire-safety-approved-document-b'
-                    }
-                }
-            },
-            {
-                id: 'envelope-headroom',
-                category: 'envelope',
-                title: 'Habitable Room Ceiling Height (Min)',
-                subtitle: 'Minimum floor-to-ceiling clear height for habitable rooms/offices',
-                unit: 'mm',
-                maxVisual: 3000,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '2,500 mm',
-                        numeric: 2500,
-                        detail: 'Habitable rooms & kitchens: min 2,500 mm floor-to-ceiling height (measured from floor to underside of ceiling/slab; 2,300 mm under beams).',
-                        clause: 'B(P)R Reg. 24(1)',
-                        sourceTitle: 'Cap. 123F Building (Planning) Regulations',
-                        sourceUrl: 'https://www.elegislation.gov.hk/hk/cap123F'
-                    },
-                    cn: {
-                        value: '2,400–2,600 mm',
-                        numeric: 2500,
-                        detail: 'Residential bedrooms/living: min net clear height 2,400 mm (typically 2,800 mm floor-to-floor); offices ≥ 2,600 mm.',
-                        clause: 'GB 50096-2011, Cl. 5.5.1 / GB 50352',
-                        sourceTitle: 'GB 50096 Design Code for Residential Buildings',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '2,400 mm',
-                        numeric: 2400,
-                        detail: 'Habitable rooms (residential/office): minimum clear ceiling height of 2,400 mm (corridors/bathrooms min 2,200 mm).',
-                        clause: 'BCA Approved Document, Section C',
-                        sourceTitle: 'BCA Approved Document (Acceptable Solutions)',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/building-control-act-and-regulations/approved-document'
-                    },
-                    uk: {
-                        value: '2,300 mm',
-                        numeric: 2300,
-                        detail: 'No strict statutory minimum in ADs except 2,000 mm headroom over stairs. Nationally Described Space Standard mandates ≥ 2,300 mm for 75% of GIA.',
-                        clause: 'NDSS (2015) / Approved Document K',
-                        sourceTitle: 'UK Technical Housing Standards (NDSS)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/technical-housing-standards-nationally-described-space-standard'
-                    }
-                }
-            },
-            {
-                id: 'envelope-daylight',
-                category: 'envelope',
-                title: 'Natural Lighting Window-to-Floor Ratio',
-                subtitle: 'Minimum glazed window area as a fraction/percentage of habitable room floor area',
-                unit: '%',
-                maxVisual: 20,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '10% (1/10)',
-                        numeric: 10,
-                        detail: 'Glazed window area ≥ 1/10 (10%) of room floor area; openable portion for natural ventilation ≥ 1/16 (6.25%).',
-                        clause: 'B(P)R Reg. 30(2)',
-                        sourceTitle: 'Cap. 123F Building (Planning) Regulations',
-                        sourceUrl: 'https://www.elegislation.gov.hk/hk/cap123F'
-                    },
-                    cn: {
-                        value: '14.3% (1/7)',
-                        numeric: 14.3,
-                        detail: 'Residential bedrooms/living rooms: daylighting opening-to-floor ratio ≥ 1/7 (≈14.3%); kitchens ≥ 1/10.',
-                        clause: 'GB 50033-2013, Table 4.0.4',
-                        sourceTitle: 'GB 50033 Standard for Daylighting Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '10% (1/10)',
-                        numeric: 10,
-                        detail: 'Natural lighting: min 10% of floor area (openable for natural ventilation: min 5% of floor area).',
-                        clause: 'BCA Approved Document, Section D',
-                        sourceTitle: 'BCA Approved Document (Natural Lighting & Vent)',
-                        sourceUrl: 'https://www1.bca.gov.sg/regulatory-info/building-control/building-control-act-and-regulations/approved-document'
-                    },
-                    uk: {
-                        value: '5% Openable (Guideline)',
-                        numeric: 5,
-                        detail: 'No fixed national glazing % in AD F, but purge ventilation requires openable area ≥ 1/20 (5%) of floor area; daylight per BS EN 17037.',
-                        clause: 'Approved Document F (Vol 1 & 2)',
-                        sourceTitle: 'UK Gov Approved Document F (Ventilation)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/ventilation-approved-document-f'
-                    }
-                }
-            },
-            {
-                id: 'envelope-setback',
-                category: 'envelope',
-                title: 'Building Setback & Site Coverage',
-                subtitle: 'Typical statutory building setback from site boundary and plot/road frontage rules',
-                unit: 'm',
-                maxVisual: 15,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '20%–33% (Site Setback)',
-                        numeric: 10,
-                        detail: 'SBD (Sustainable Building Design) guidelines require building setback ≥ 7.5 m from road centreline or 20%–33% permeability along facade.',
-                        clause: 'PNAP APP-152 (SBD Guidelines)',
-                        sourceTitle: 'BD PNAP APP-152 Sustainable Building Design',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/practice-notes-and-circular-letters/pnap/APP/APP152.pdf'
-                    },
-                    cn: {
-                        value: '5–15 m (Sunlight & Fire)',
-                        numeric: 12,
-                        detail: 'Governed by local planning rules, fire separation (6–13 m between high-rises), and mandatory winter solstice sunlight hours (2–3 hrs).',
-                        clause: 'GB 50180-2018 / Local Planning Codes',
-                        sourceTitle: 'GB 50180-2018 Urban Residential Planning',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '3–7.5 m (Road Buffer)',
-                        numeric: 7.5,
-                        detail: 'Road buffer of 3.0 m to 7.5 m depending on road category (plus green planting buffer of 2.0–5.0 m). Residential rear setback min 2.0–3.0 m.',
-                        clause: 'URA Development Control Guidelines',
-                        sourceTitle: 'URA Development Control (DC) Handbook',
-                        sourceUrl: 'https://www.ura.gov.sg/Corporate/Guidelines/Development-Control'
-                    },
-                    uk: {
-                        value: 'Site-Specific (BRE 25°)',
-                        numeric: 6,
-                        detail: 'No single national numeric setback. Local Plans govern building lines alongside Right to Light and BRE 25°/45° daylight/sunlight rules.',
-                        clause: 'Local Plan / BRE BR 209 (2022)',
-                        sourceTitle: 'UK National Planning Policy Framework (NPPF)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/national-planning-policy-framework--2'
-                    }
-                }
-            },
-            {
-                id: 'envelope-facade-length',
-                category: 'envelope',
-                title: 'Max Facade Length & Floorplate Proportion',
-                subtitle: 'Limits on continuous facade width / slab-block length to prevent "wall effect"',
-                unit: 'm',
-                maxVisual: 100,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '60 m (Permeability Trigger)',
-                        numeric: 60,
-                        detail: 'Under SBD Guidelines (APP-152), continuous facade length ≥ 60 m triggers mandatory building separation / 20%–33% permeability gaps to avoid wall effect.',
-                        clause: 'PNAP APP-152 (App. A - Separation)',
-                        sourceTitle: 'BD PNAP APP-152 Sustainable Building Design',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/practice-notes-and-circular-letters/pnap/APP/APP152.pdf'
-                    },
-                    cn: {
-                        value: '≤ 80 m (Residential Slab)',
-                        numeric: 80,
-                        detail: 'Continuous residential facade length typically capped at 80 m (with local planning rules often tightening tower/slab widths to 40–60 m for urban ventilation).',
-                        clause: 'GB 50016 / Local Urban Design Codes',
-                        sourceTitle: 'GB 50016 / GB 50180 Planning Standards',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: 'Site-Specific (No Fixed Cap)',
-                        numeric: 65,
-                        detail: 'URA does not enforce a single national facade-length cap; massing is controlled via building setback, plot ratio, tower separation, and Urban Design Guidelines.',
-                        clause: 'URA Development Control Handbook',
-                        sourceTitle: 'URA Development Control Guidelines',
-                        sourceUrl: 'https://www.ura.gov.sg/Corporate/Guidelines/Development-Control'
-                    },
-                    uk: {
-                        value: 'Policy-Led (No Fixed Cap)',
-                        numeric: 50,
-                        detail: 'Controlled via Local Plan tall-building policies, London Plan D9, wind microclimate testing, and daylight/sunlight overshadowing rather than a single meter cap.',
-                        clause: 'London Plan Policy D9 / Local Plans',
-                        sourceTitle: 'The London Plan (Policy D9 Tall Buildings)',
-                        sourceUrl: 'https://www.london.gov.uk/programmes-strategies/planning/london-plan'
-                    }
-                }
-            },
-            {
-                id: 'envelope-building-separation',
-                category: 'envelope',
-                title: 'Building Separation Distance (Towers)',
-                subtitle: 'Minimum horizontal gap between adjacent towers for airflow, privacy & fire spread',
-                unit: 'm',
-                maxVisual: 30,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '15 m min (≥ 60 m facade)',
-                        numeric: 15,
-                        detail: 'SBD Guidelines mandate ≥ 15 m separation gap (or 20%–33% permeability) when building facades exceed 60 m width; habitable windows require privacy/light checks.',
-                        clause: 'PNAP APP-152 / B(P)R Reg. 30',
-                        sourceTitle: 'BD PNAP APP-152 Sustainable Building Design',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/practice-notes-and-circular-letters/pnap/APP/APP152.pdf'
-                    },
-                    cn: {
-                        value: '13 m (Fire) / H×0.5–1.2 (Sun)',
-                        numeric: 24,
-                        detail: 'Fire separation between Class I/II high-rises is min 13 m. Residential sunlight spacing rules are much stricter, typically 0.5× to 1.2× building height.',
-                        clause: 'GB 50016 Table 5.2.2 / GB 50180',
-                        sourceTitle: 'GB 50016 Code for Fire Protection Design',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '6–12 m+ (By Height/Privacy)',
-                        numeric: 12,
-                        detail: 'URA requires min 6 m separation for low-rise residential, increasing to 12 m+ (or more depending on overlooking windows and tower height) for high-rise condos.',
-                        clause: 'URA Development Control Handbook',
-                        sourceTitle: 'URA Development Control Guidelines',
-                        sourceUrl: 'https://www.ura.gov.sg/Corporate/Guidelines/Development-Control'
-                    },
-                    uk: {
-                        value: '18–21 m (Privacy Guideline)',
-                        numeric: 21,
-                        detail: 'No national statutory distance, but Local Planning Authorities commonly apply 18–21 m window-to-window back-to-back privacy separation for habitable rooms.',
-                        clause: 'Local Plan Residential Design Guides',
-                        sourceTitle: 'UK National Planning Policy Framework (NPPF)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/national-planning-policy-framework--2'
-                    }
-                }
-            },
-            {
-                id: 'sustainability-energy',
-                category: 'sustainability',
-                title: 'Statutory Energy & Green Rating Framework',
-                subtitle: 'Primary mandatory thermal / energy performance code & green building standard',
-                unit: 'standard',
-                maxVisual: 100,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: 'BEC / OTTV ≤ 24 W/m²',
-                        numeric: 80,
-                        detail: 'Building Energy Code (Cap. 610) governs HVAC/lighting/lifts; OTTV limits solar heat gain. BEAM Plus drives GFA concessions.',
-                        clause: 'Cap. 610 / PNAP APP-67 (OTTV)',
-                        sourceTitle: 'EMSD Building Energy Code (Cap. 610)',
-                        sourceUrl: 'https://www.emsd.gov.hk/beeo/en/pee/BEC.html'
-                    },
-                    cn: {
-                        value: 'GB 55015-2021 (Nearly Zero)',
-                        numeric: 85,
-                        detail: 'Mandatory general code for building energy efficiency & renewable energy (requires solar PV / renewable share in new builds).',
-                        clause: 'GB 55015-2021, Ch. 3 & 5',
-                        sourceTitle: 'GB 55015-2021 Energy Efficiency Code',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: 'Green Mark / ETTV ≤ 45',
-                        numeric: 90,
-                        detail: 'Mandatory Envelope Thermal Transfer Value (ETTV ≤ 45 W/m²) and Green Mark Certification under the Building Control Act.',
-                        clause: 'BCA Code on Environmental Sustainability',
-                        sourceTitle: 'BCA Environmental Sustainability Regulations',
-                        sourceUrl: 'https://www1.bca.gov.sg/buildsg/sustainability/green-mark-certification-scheme'
-                    },
-                    uk: {
-                        value: 'Part L (2021) / Future Homes',
-                        numeric: 85,
-                        detail: 'Strict notional building U-value targets (e.g., walls ≤ 0.18–0.26 W/m²K) and overheating checks under Approved Document O.',
-                        clause: 'Approved Document L & O',
-                        sourceTitle: 'UK Gov Approved Document L (Energy)',
-                        sourceUrl: 'https://www.gov.uk/government/publications/conservation-of-fuel-and-power-approved-document-l'
-                    }
-                }
-            },
-            {
-                id: 'sustainability-green-ratio',
-                category: 'sustainability',
-                title: 'Greenery / Landscape Ratio (Min)',
-                subtitle: 'Minimum landscaped / greenery area as a percentage of site area',
-                unit: '%',
-                maxVisual: 100,
-                visualType: 'bar',
-                data: {
-                    hk: {
-                        value: '20% – 30% (SBD)',
-                        numeric: 25,
-                        detail: 'SBD Guidelines require ≥ 20% site greenery for sites 1,000–20,000 m² and ≥ 30% for sites > 20,000 m² (with ≥ 10% at pedestrian zone).',
-                        clause: 'PNAP APP-152, App. B',
-                        sourceTitle: 'BD PNAP APP-152 (Site Coverage of Greenery)',
-                        sourceUrl: 'https://www.bd.gov.hk/doc/en/resources/codes-and-references/practice-notes-and-circular-letters/pnap/APP/APP152.pdf'
-                    },
-                    cn: {
-                        value: '30% – 35% (Plot Ratio)',
-                        numeric: 35,
-                        detail: 'New urban residential developments generally mandate 30%–35% greening rate (绿地率) measured at ground/podium level.',
-                        clause: 'GB 50180-2018, Table 4.0.2',
-                        sourceTitle: 'GB 50180-2018 Urban Residential Planning',
-                        sourceUrl: 'https://www.mohurd.gov.cn/'
-                    },
-                    sg: {
-                        value: '100% Replacement (LUSH)',
-                        numeric: 100,
-                        detail: 'URA LUSH programme mandates 100% Landscape Replacement Area (LRA) in strategic zones, replacing lost ground greenery via sky terraces & green roofs.',
-                        clause: 'URA LUSH 3.0 Guidelines',
-                        sourceTitle: 'URA LUSH (Landscaping for Urban Spaces)',
-                        sourceUrl: 'https://www.ura.gov.sg/Corporate/Guidelines/Development-Control/Flats-Condominiums/Greening-Features'
-                    },
-                    uk: {
-                        value: '+10% Biodiversity Net Gain',
-                        numeric: 40,
-                        detail: 'Environment Act 2021 mandates ≥ 10% Biodiversity Net Gain (BNG) on major developments; London uses Urban Greening Factor (UGF 0.3–0.4).',
-                        clause: 'Environment Act 2021 / London Plan G5',
-                        sourceTitle: 'UK Gov Biodiversity Net Gain Guidance',
-                        sourceUrl: 'https://www.gov.uk/guidance/understanding-biodiversity-net-gain'
-                    }
-                }
-            }
-        ];
+const CATS = [
+  { id:'bfa', label:{ en:'Accessibility', tc:'無障礙設施', sc:'无障碍设施' } },
+  { id:'stairs', label:{ en:'Stairs & Vertical Circulation', tc:'樓梯與垂直交通', sc:'楼梯与垂直交通' } },
+  { id:'fire', label:{ en:'Fire Safety & Means of Escape', tc:'消防及逃生', sc:'消防及疏散' } },
+  { id:'basement', label:{ en:'Basements & Below Grade', tc:'地庫及地下室', sc:'地下室' } },
+  { id:'sanitary', label:{ en:'Sanitary & Amenity', tc:'衛生與配套設施', sc:'卫生与配套设施' } },
+  { id:'parking', label:{ en:'Vehicle Access & Parking', tc:'車輛通道與泊車', sc:'车辆通道与停车' } },
+  { id:'env', label:{ en:'Space, Light & Envelope', tc:'空間、採光與外殼', sc:'空间、采光与外壳' } },
+  { id:'structure', label:{ en:'Structure & Loads', tc:'結構與荷載', sc:'结构与荷载' } },
+  { id:'facade', label:{ en:'Facade & Materials', tc:'幕牆與材料', sc:'幕墙与材料' } },
+  { id:'acoustics', label:{ en:'Acoustics & Vibration', tc:'聲學與隔震', sc:'声学与隔震' } },
+  { id:'vent', label:{ en:'Ventilation & Indoor Air', tc:'通風與室內空氣', sc:'通风与室内空气' } },
+  { id:'energy', label:{ en:'Energy & Sustainability', tc:'節能與可持續', sc:'节能与可持续' } }
+];
 
-        // ==========================================
-        // 4. APPLICATION STATE
-        // ==========================================
-        let state = {
-            activeJurisdictions: ['hk', 'cn', 'sg', 'uk'],
-            selectedCategory: 'all',
-            viewMode: 'cards', // 'cards' | 'table'
-            searchQuery: ''
-        };
+const REGS = [
+  // 1. Accessibility (6)
+  {
+    id:'bfa-corridor', cat:'bfa', max:1500,
+    title:{ en:'Accessible Corridor Clear Width', tc:'無障礙走廊淨寬', sc:'无障碍走廊净宽' },
+    sub:{ en:'Minimum unobstructed width along primary accessible routes', tc:'主要無障礙通道的最小無障礙淨寬', sc:'主要无障碍通道的最小无障碍净宽' },
+    vn:{ en:'Wider value improves two-way wheelchair passing', tc:'數值越大越方便輪椅雙向錯車', sc:'数值越大越方便轮椅双向错车' },
+    j:{
+      hk:{ n:1050, v:{en:'1,050 mm',tc:'1,050 mm',sc:'1,050 mm'}, note:{en:'Min clear width; passing places required on long runs.',tc:'最小淨寬；較長走廊須設錯車位。',sc:'最小净宽；较长走廊须设错车位。'}, ref:'BFA 2008 §17' },
+      cn:{ n:1200, v:{en:'1,200 mm',tc:'1,200 mm',sc:'1,200 mm'}, note:{en:'1,200 mm general min; 1,500 mm for high-traffic public buildings.',tc:'一般 1,200 mm；人流密集宜為 1,500 mm。',sc:'一般 1,200 mm；人流密集宜为 1,500 mm。'}, ref:'GB 55019 §3.1' },
+      sg:{ n:1200, v:{en:'1,200 mm',tc:'1,200 mm',sc:'1,200 mm'}, note:{en:'1,200 mm min; 1,800 mm for two-way passing.',tc:'最小 1,200 mm；雙向建議 1,800 mm。',sc:'最小 1,200 mm；双向建议 1,800 mm。'}, ref:'BCA Access §4.1' },
+      uk:{ n:1200, v:{en:'1,200 mm',tc:'1,200 mm',sc:'1,200 mm'}, note:{en:'1,200 mm min; 1,800 mm preferred for principal corridors.',tc:'最小 1,200 mm；主要走廊建議 1,800 mm。',sc:'最小 1,200 mm；主要走廊建议 1,800 mm。'}, ref:'ADM Vol.2 §3.12' }
+    }
+  },
+  {
+    id:'bfa-door', cat:'bfa', max:1000,
+    title:{ en:'Accessible Door Clear Opening', tc:'無障礙門淨寬', sc:'无障碍门净宽' },
+    sub:{ en:'Effective clear width measured with door open 90°', tc:'門開啟至 90° 時的有效淨寬', sc:'门开启至 90° 时的有效净宽' },
+    j:{
+      hk:{ n:800, v:{en:'800 mm',tc:'800 mm',sc:'800 mm'}, note:{en:'Clear width between door stop and opened leaf.',tc:'門框止口至門扇表面淨寬。',sc:'门框止口至门扇表面净宽。'}, ref:'BFA 2008 §19' },
+      cn:{ n:800, v:{en:'800 mm',tc:'800 mm',sc:'800 mm'}, note:{en:'800 mm internal; 900 mm main public entrances.',tc:'室內 800 mm；主要出入口 900 mm。',sc:'室内 800 mm；主要出入口 900 mm。'}, ref:'GB 55019 §3.2' },
+      sg:{ n:850, v:{en:'850 mm',tc:'850 mm',sc:'850 mm'}, note:{en:'Clear opening on primary accessible routes.',tc:'主要無障礙路線門洞淨寬。',sc:'主要无障碍路线门洞净宽。'}, ref:'BCA Access §4.3' },
+      uk:{ n:800, v:{en:'800 mm',tc:'800 mm',sc:'800 mm'}, note:{en:'800 mm internal; 850 mm for narrow corridors/external doors.',tc:'室內 800 mm；外門及窄走廊 850 mm。',sc:'室内 800 mm；外门及窄走廊 850 mm。'}, ref:'ADM Vol.2 §3.10' }
+    }
+  },
+  {
+    id:'bfa-ramp', cat:'bfa', max:16,
+    title:{ en:'Accessible Ramp Max Gradient', tc:'無障礙斜道最大坡度', sc:'无障碍坡道最大坡度' },
+    sub:{ en:'Expressed as 1:N run ratio (lower N = steeper)', tc:'以 1:N 比例表示（N 越小越陡）', sc:'以 1:N 比例表示（N 越小越陡）' },
+    j:{
+      hk:{ n:12, v:{en:'1:12 (8.3%)',tc:'1:12 (8.3%)',sc:'1:12 (8.3%)'}, note:{en:'Landings required every 9 m horizontal run.',tc:'每 9 米水平距離設休息平台。',sc:'每 9 米水平距离设休息平台。'}, ref:'BFA 2008 §14' },
+      cn:{ n:12, v:{en:'1:12 (8.3%)',tc:'1:12 (8.3%)',sc:'1:12 (8.3%)'}, note:{en:'1:12 max; 1:20 preferred for universal access.',tc:'最大 1:12；建議採用 1:20。',sc:'最大 1:12；建议采用 1:20。'}, ref:'GB 55019 §3.3' },
+      sg:{ n:12, v:{en:'1:12 (8.3%)',tc:'1:12 (8.3%)',sc:'1:12 (8.3%)'}, note:{en:'1:12 for rise ≤1,500 mm; 1:15 for longer runs.',tc:'高差 ≤1.5 m 最大 1:12。',sc:'高差 ≤1.5 m 最大 1:12。'}, ref:'BCA Access §4.6' },
+      uk:{ n:15, v:{en:'1:12 – 1:15',tc:'1:12 – 1:15',sc:'1:12 – 1:15'}, note:{en:'1:12 short flights; 1:15–1:20 for longer flights.',tc:'短距離 1:12；長距離 1:15–1:20。',sc:'短距离 1:12；长距离 1:15–1:20。'}, ref:'ADM Vol.2 §1.26' }
+    }
+  },
+  {
+    id:'bfa-turn', cat:'bfa', max:1800,
+    title:{ en:'Wheelchair Turning Circle', tc:'輪椅迴轉圓直徑', sc:'轮椅回转圆直径' },
+    sub:{ en:'Minimum clear diameter for 180°/360° turning', tc:'輪椅 180°/360° 迴轉最小淨直徑', sc:'轮椅 180°/360° 回转最小净直径' },
+    j:{
+      hk:{ n:1500, v:{en:'Ø 1,500 mm',tc:'Ø 1,500 mm',sc:'Ø 1,500 mm'}, note:{en:'Clear turning space in lobbies & dead ends.',tc:'大堂及走廊盡頭最小迴轉空間。',sc:'大堂及走廊尽头最小回转空间。'}, ref:'BFA 2008 §17' },
+      cn:{ n:1500, v:{en:'Ø 1,500 mm',tc:'Ø 1,500 mm',sc:'Ø 1,500 mm'}, note:{en:'Standard turning circle; 1,800 mm in major halls.',tc:'一般 1,500 mm；大型公共空間宜 1,800 mm。',sc:'一般 1,500 mm；大型公共空间宜 1,800 mm。'}, ref:'GB 55019 §3.1' },
+      sg:{ n:1500, v:{en:'Ø 1,500 mm',tc:'Ø 1,500 mm',sc:'Ø 1,500 mm'}, note:{en:'Unobstructed 1,500 × 1,500 mm space.',tc:'無障礙 1,500 × 1,500 mm 空間。',sc:'无障碍 1,500 × 1,500 mm 空间。'}, ref:'BCA Access §4.1' },
+      uk:{ n:1500, v:{en:'Ø 1,500 mm',tc:'Ø 1,500 mm',sc:'Ø 1,500 mm'}, note:{en:'1,500 mm min; 1,800 × 1,800 mm preferred.',tc:'最小 1,500 mm；建議 1,800 mm。',sc:'最小 1,500 mm；建议 1,800 mm。'}, ref:'ADM Vol.2 §3.12' }
+    }
+  },
+  {
+    id:'bfa-lift', cat:'bfa', max:1600,
+    title:{ en:'Accessible Lift Car Internal Depth', tc:'無障礙升降機轎廂淨深', sc:'无障碍电梯轿厢净深' },
+    sub:{ en:'Minimum internal car depth for wheelchair access', tc:'輪椅使用之升降機轎廂最小淨深', sc:'轮椅使用之电梯轿厢最小净深' },
+    j:{
+      hk:{ n:1400, v:{en:'1,100 × 1,400 mm',tc:'1,100 × 1,400 mm',sc:'1,100 × 1,400 mm'}, note:{en:'Min 1,100 mm wide × 1,400 mm deep car.',tc:'最小寬 1,100 × 深 1,400 mm。',sc:'最小宽 1,100 × 深 1,400 mm。'}, ref:'BFA 2008 §28' },
+      cn:{ n:1400, v:{en:'1,100 × 1,400 mm',tc:'1,100 × 1,400 mm',sc:'1,100 × 1,400 mm'}, note:{en:'Single-sided entry; 1,400 × 1,400 mm recommended.',tc:'單開門最小 1,100 × 1,400 mm。',sc:'单开门最小 1,100 × 1,400 mm。'}, ref:'GB 55019 §3.4' },
+      sg:{ n:1400, v:{en:'1,200 × 1,400 mm',tc:'1,200 × 1,400 mm',sc:'1,200 × 1,400 mm'}, note:{en:'Min 1,200 mm wide × 1,400 mm deep.',tc:'最小寬 1,200 × 深 1,400 mm。',sc:'最小宽 1,200 × 深 1,400 mm。'}, ref:'BCA Access §4.9' },
+      uk:{ n:1400, v:{en:'1,100 × 1,400 mm',tc:'1,100 × 1,400 mm',sc:'1,100 × 1,400 mm'}, note:{en:'Type 2 lift (EN 81-70) minimum for new non-dwellings.',tc:'EN 81-70 Type 2 標準尺寸。',sc:'EN 81-70 Type 2 标准尺寸。'}, ref:'ADM Vol.2 §3.34' }
+    }
+  },
+  {
+    id:'bfa-handrail', cat:'bfa', max:1000,
+    title:{ en:'Handrail Height Above Pitch Line', tc:'扶手高度', sc:'扶手高度' },
+    sub:{ en:'Standard vertical height of accessible handrails on stairs & ramps', tc:'樓梯與斜道無障礙扶手標準高度', sc:'楼梯与坡道无障碍扶手标准高度' },
+    j:{
+      hk:{ n:900, v:{en:'850 – 950 mm',tc:'850 – 950 mm',sc:'850 – 950 mm'}, note:{en:'Measured vertically from floor or pitch line.',tc:'由地坪或踏步前緣連線垂直量度。',sc:'由地坪或踏步前缘连线垂直量度。'}, ref:'BFA 2008 §15' },
+      cn:{ n:850, v:{en:'850 mm (650 mm dual)',tc:'850 mm（雙層 650）',sc:'850 mm（双层 650）'}, note:{en:'Upper rail 850–900 mm; lower rail 650–700 mm.',tc:'上層 850–900 mm，下層 650–700 mm。',sc:'上层 850–900 mm，下层 650–700 mm。'}, ref:'GB 55019 §3.3' },
+      sg:{ n:850, v:{en:'800 – 900 mm',tc:'800 – 900 mm',sc:'800 – 900 mm'}, note:{en:'Dual handrail heights recommended for children.',tc:'建議設高低雙層扶手。',sc:'建议设高低双层扶手。'}, ref:'BCA Access §4.6' },
+      uk:{ n:900, v:{en:'900 mm (stairs)',tc:'900 mm（樓梯）',sc:'900 mm（楼梯）'}, note:{en:'900 mm on stairs; 900–1,000 mm on landings.',tc:'樓梯 900 mm，平台 900–1,000 mm。',sc:'楼梯 900 mm，平台 900–1,000 mm。'}, ref:'ADK §1.36' }
+    }
+  },
 
-        // ==========================================
-        // 5. INTERACTION HANDLERS
-        // ==========================================
-        function toggleJurisdiction(id) {
-            const idx = state.activeJurisdictions.indexOf(id);
-            if (idx > -1) {
-                // Keep at least 1 active
-                if (state.activeJurisdictions.length === 1) return;
-                state.activeJurisdictions.splice(idx, 1);
-            } else {
-                state.activeJurisdictions.push(id);
-                // Keep canonical order hk, cn, sg, uk
-                const order = ['hk', 'cn', 'sg', 'uk'];
-                state.activeJurisdictions.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-            }
-            updateHeaderButtons();
-            renderApp();
-        }
+  // 2. Stairs & Vertical Circulation (5)
+  {
+    id:'stair-riser', cat:'stairs', max:200,
+    title:{ en:'Exit Stair Max Riser Height', tc:'逃生樓梯最大級高', sc:'疏散楼梯最大踢面高' },
+    sub:{ en:'Maximum vertical height of a single step in common escape stairs', tc:'公共逃生樓梯單級最大垂直高度', sc:'公共疏散楼梯单级最大垂直高度' },
+    j:{
+      hk:{ n:175, v:{en:'175 mm',tc:'175 mm',sc:'175 mm'}, note:{en:'Max riser 175 mm; min tread 225 mm.',tc:'最大級高 175 mm，最小級深 225 mm。',sc:'最大踢面 175 mm，最小踏面 225 mm。'}, ref:'B(C)R Reg. 19' },
+      cn:{ n:175, v:{en:'175 mm',tc:'175 mm',sc:'175 mm'}, note:{en:'Max 175 mm; 160–170 mm preferred.',tc:'最大 175 mm，宜採 160–170 mm。',sc:'最大 175 mm，宜采 160–170 mm。'}, ref:'GB 55031 §5.3' },
+      sg:{ n:175, v:{en:'175 mm',tc:'175 mm',sc:'175 mm'}, note:{en:'Max riser 175 mm; min tread 250 mm.',tc:'最大級高 175 mm；最小級深 250 mm。',sc:'最大踢面 175 mm；最小踏面 250 mm。'}, ref:'AD E §E.3' },
+      uk:{ n:170, v:{en:'170 mm',tc:'170 mm',sc:'170 mm'}, note:{en:'General access stair max rise 170 mm; going 250 mm.',tc:'一般公共樓梯最大級高 170 mm。',sc:'一般公共楼梯最大踢面 170 mm。'}, ref:'ADK Table 1.1' }
+    }
+  },
+  {
+    id:'stair-guard', cat:'stairs', max:1200,
+    title:{ en:'Protective Barrier / Guard Height', tc:'防護欄杆／護欄高度', sc:'防护栏杆／护栏高度' },
+    sub:{ en:'Minimum balustrade height for balconies, landings & voids', tc:'露台、平台及中庭邊緣最小護欄高度', sc:'阳台、平台及中庭边缘最小护栏高度' },
+    j:{
+      hk:{ n:1100, v:{en:'1,100 mm',tc:'1,100 mm',sc:'1,100 mm'}, note:{en:'Min 1,100 mm; 100 mm sphere test applies.',tc:'最小 1,100 mm；適用 100 mm 球體測試。',sc:'最小 1,100 mm；适用 100 mm 球体测试。'}, ref:'B(C)R Reg. 3A' },
+      cn:{ n:1100, v:{en:'1,100 mm',tc:'1,100 mm',sc:'1,100 mm'}, note:{en:'1,100 mm for drop ≥24 m; 1,050 mm low-rise.',tc:'臨空 ≥24 m 為 1,100 mm；低層 1,050 mm。',sc:'临空 ≥24 m 为 1,100 mm；低层 1,050 mm。'}, ref:'GB 55031 §6.7' },
+      sg:{ n:1000, v:{en:'1,000 mm',tc:'1,000 mm',sc:'1,000 mm'}, note:{en:'1,000 mm min at drop ≥1 m; 100 mm sphere rule.',tc:'落差 ≥1 m 處最小 1,000 mm。',sc:'落差 ≥1 m 处最小 1,000 mm。'}, ref:'AD H §H.3' },
+      uk:{ n:1100, v:{en:'1,100 mm',tc:'1,100 mm',sc:'1,100 mm'}, note:{en:'1,100 mm on balconies/landings; 900 mm on stairs.',tc:'平台露台 1,100 mm；樓梯 900 mm。',sc:'平台阳台 1,100 mm；楼梯 900 mm。'}, ref:'ADK Table 3.1' }
+    }
+  },
+  {
+    id:'stair-width', cat:'stairs', max:1400,
+    title:{ en:'Exit Stair Min Clear Width', tc:'逃生樓梯最小淨寬', sc:'疏散楼梯最小净宽' },
+    sub:{ en:'Minimum clear width between handrails/walls for escape stairs', tc:'逃生樓梯最小無障礙淨寬', sc:'疏散楼梯最小净宽' },
+    j:{
+      hk:{ n:1050, v:{en:'1,050 mm',tc:'1,050 mm',sc:'1,050 mm'}, note:{en:'1,050 mm minimum for most required exit stairs.',tc:'大多數法定逃生樓梯最小 1,050 mm。',sc:'大多数法定疏散楼梯最小 1,050 mm。'}, ref:'FS Code §B13' },
+      cn:{ n:1100, v:{en:'1,100 mm',tc:'1,100 mm',sc:'1,100 mm'}, note:{en:'1,100 mm residential/office; 1,200 mm high-rise.',tc:'住宅／辦公 1,100 mm；高層宜 1,200 mm。',sc:'住宅／办公 1,100 mm；高层宜 1,200 mm。'}, ref:'GB 50016 §5.5.18' },
+      sg:{ n:1000, v:{en:'1,000 mm',tc:'1,000 mm',sc:'1,000 mm'}, note:{en:'1,000 mm min; scaled by occupant load.',tc:'最小 1,000 mm，依人數增加。',sc:'最小 1,000 mm，依人数增加。'}, ref:'Fire Code §2.2.11' },
+      uk:{ n:1000, v:{en:'1,000 mm',tc:'1,000 mm',sc:'1,000 mm'}, note:{en:'1,000 mm typical; 1,200 mm for firefighting stairs.',tc:'一般 1,000 mm；消防樓梯 1,200 mm。',sc:'一般 1,000 mm；消防楼梯 1,200 mm。'}, ref:'ADB Vol.2 §3.18' }
+    }
+  },
+  {
+    id:'stair-risers-flight', cat:'stairs', max:20,
+    title:{ en:'Max Risers per Flight', tc:'單跑樓梯最多級數', sc:'单跑楼梯最多踏步数' },
+    sub:{ en:'Maximum consecutive risers before a mandatory landing', tc:'兩休息平台之間最多連續級數', sc:'两休息平台之间最多连续踏步数' },
+    j:{
+      hk:{ n:16, v:{en:'16 risers',tc:'16 級',sc:'16 级'}, note:{en:'Max 16 risers per flight in escape staircases.',tc:'逃生樓梯每跑最多 16 級。',sc:'疏散楼梯每跑最多 16 级。'}, ref:'FS Code §B13' },
+      cn:{ n:18, v:{en:'18 risers',tc:'18 級',sc:'18 级'}, note:{en:'Not more than 18 risers per flight.',tc:'每梯段不應超過 18 級。',sc:'每梯段不应超过 18 级。'}, ref:'GB 55031 §5.3' },
+      sg:{ n:16, v:{en:'16 risers',tc:'16 級',sc:'16 级'}, note:{en:'Max 16 risers in a single flight.',tc:'單跑最多 16 級。',sc:'单跑最多 16 级。'}, ref:'AD E §E.3' },
+      uk:{ n:12, v:{en:'12 risers (typ.)',tc:'12 級（建議）',sc:'12 级（建议）'}, note:{en:'Max 12 risers recommended for accessible stairs.',tc:'無障礙建議每跑最多 12 級。',sc:'无障碍建议每跑最多 12 级。'}, ref:'ADK §1.18' }
+    }
+  },
+  {
+    id:'stair-headroom', cat:'stairs', max:2300,
+    title:{ en:'Stair Headroom Clearance', tc:'樓梯淨空高度', sc:'楼梯净空高度' },
+    sub:{ en:'Minimum vertical clearance measured above the pitch line', tc:'踏步前緣連線以上的最小垂直淨空', sc:'踏步前缘连线以上的最小垂直净空' },
+    j:{
+      hk:{ n:2000, v:{en:'2,000 mm',tc:'2,000 mm',sc:'2,000 mm'}, note:{en:'Min 2.0 m vertical headroom above nosings.',tc:'踏步上方最小淨空 2.0 m。',sc:'踏步上方最小净空 2.0 m。'}, ref:'B(C)R Reg. 19' },
+      cn:{ n:2200, v:{en:'2,200 mm',tc:'2,200 mm',sc:'2,200 mm'}, note:{en:'2.2 m above stair flights; 2.0 m at landings.',tc:'梯段淨高 ≥2.2 m，平台 ≥2.0 m。',sc:'梯段净高 ≥2.2 m，平台 ≥2.0 m。'}, ref:'GB 55031 §5.3' },
+      sg:{ n:2000, v:{en:'2,000 mm',tc:'2,000 mm',sc:'2,000 mm'}, note:{en:'2.0 m minimum clear headroom.',tc:'最小淨高 2.0 m。',sc:'最小净高 2.0 m。'}, ref:'AD E §E.3' },
+      uk:{ n:2000, v:{en:'2,000 mm',tc:'2,000 mm',sc:'2,000 mm'}, note:{en:'2.0 m min clear headroom above pitch line.',tc:'最小淨高 2.0 m。',sc:'最小净高 2.0 m。'}, ref:'ADK §1.10' }
+    }
+  },
 
-        function setCategory(catId) {
-            state.selectedCategory = catId;
-            renderCategories();
-            renderApp();
-        }
+  // 3. Fire Safety & Means of Escape (6)
+  {
+    id:'fire-travel', cat:'fire', max:65,
+    title:{ en:'Two-Way Travel Distance (Sprinklered)', tc:'雙向逃生距離（設花灑）', sc:'双向疏散距离（设喷淋）' },
+    sub:{ en:'Maximum escape distance to an exit in office / commercial floors', tc:'辦公室／商業樓層至出口的最大逃生距離', sc:'办公室／商业楼层至出口的最大疏散距离' },
+    j:{
+      hk:{ n:36, v:{en:'36 m',tc:'36 m',sc:'36 m'}, note:{en:'Standard two-way travel distance baseline.',tc:'雙向逃生距離基準。',sc:'双向疏散距离基准。'}, ref:'FS Code §B10' },
+      cn:{ n:50, v:{en:'50 m',tc:'50 m',sc:'50 m'}, note:{en:'40 m base + 25% sprinkler bonus.',tc:'基準 40 m + 25% 噴淋加成。',sc:'基准 40 m + 25% 喷淋加成。'}, ref:'GB 50016 §5.5.17' },
+      sg:{ n:60, v:{en:'60 m',tc:'60 m',sc:'60 m'}, note:{en:'60 m max for sprinklered office/commercial.',tc:'設花灑辦公商業最大 60 m。',sc:'设喷淋办公商业最大 60 m。'}, ref:'Fire Code T2.2A' },
+      uk:{ n:45, v:{en:'45 m',tc:'45 m',sc:'45 m'}, note:{en:'Standard office two-way travel distance.',tc:'標準辦公室雙向逃生距離。',sc:'标准办公室双向疏散距离。'}, ref:'ADB Vol.2 T2.1' }
+    }
+  },
+  {
+    id:'fire-deadend', cat:'fire', max:25,
+    title:{ en:'Dead-End Travel Distance', tc:'單向（盡頭）逃生距離', sc:'单向（袋形走道）疏散距离' },
+    sub:{ en:'Maximum single-direction escape distance in offices', tc:'辦公室單向逃生最大允許距離', sc:'办公室单向疏散最大允许距离' },
+    j:{
+      hk:{ n:18, v:{en:'18 m',tc:'18 m',sc:'18 m'}, note:{en:'18 m single direction (36 m two-way).',tc:'單向 18 m。',sc:'单向 18 m。'}, ref:'FS Code §B10' },
+      cn:{ n:22, v:{en:'20 – 22 m',tc:'20 – 22 m',sc:'20 – 22 m'}, note:{en:'20 m high-rise / 22 m multi-storey (base).',tc:'高層 20 m，多層 22 m。',sc:'高层 20 m，多层 22 m。'}, ref:'GB 50016 §5.5.17' },
+      sg:{ n:15, v:{en:'15 m (25 m spr.)',tc:'15 m（花灑 25 m）',sc:'15 m（喷淋 25 m）'}, note:{en:'15 m unsprinklered; 25 m sprinklered.',tc:'無花灑 15 m，有花灑 25 m。',sc:'无喷淋 15 m，有喷淋 25 m。'}, ref:'Fire Code T2.2A' },
+      uk:{ n:18, v:{en:'18 m',tc:'18 m',sc:'18 m'}, note:{en:'18 m max single-direction office travel.',tc:'辦公室單向最大 18 m。',sc:'办公室单向最大 18 m。'}, ref:'ADB Vol.2 T2.1' }
+    }
+  },
+  {
+    id:'fire-refuge', cat:'fire', max:25,
+    title:{ en:'Refuge Floor Interval', tc:'庇護層設置間距', sc:'避难层设置间距' },
+    sub:{ en:'Maximum vertical storeys or metres between refuge floors', tc:'相鄰庇護層之間的最大層數或高度', sc:'相邻避难层之间的最大层数或高度' },
+    j:{
+      hk:{ n:25, v:{en:'Every 25 storeys',tc:'每 25 層',sc:'每 25 层'}, note:{en:'20 storeys for industrial; 25 for others.',tc:'工業 20 層，其他用途 25 層。',sc:'工业 20 层，其他用途 25 层。'}, ref:'FS Code §B18' },
+      cn:{ n:15, v:{en:'≤ 50 m (typ. 15 st.)',tc:'≤ 50 m（約 15 層）',sc:'≤ 50 m（约 15 层）'}, note:{en:'Required for buildings >100 m; ≤50 m interval.',tc:'建築高度 >100 m 須設，間距 ≤50 m。',sc:'建筑高度 >100 m 须设，间距 ≤50 m。'}, ref:'GB 50016 §5.5.23' },
+      sg:{ n:20, v:{en:'Every 20 storeys',tc:'每 20 層',sc:'每 20 层'}, note:{en:'Required for super high-rise >40 storeys.',tc:'超高層 >40 層須每 20 層設庇護層。',sc:'超高层 >40 层须每 20 层设避难层。'}, ref:'Fire Code §2.3.10' },
+      uk:{ n:0, v:{en:'Not mandated',tc:'無硬性規定',sc:'无硬性规定'}, note:{en:'Relies on stay-put, firefighting shafts & evacuation lifts.',tc:'採用原地暫留與消防電梯核心策略。',sc:'采用原地暂留与消防电梯核心策略。'}, ref:'ADB Vol.2' }
+    }
+  },
+  {
+    id:'fire-lift', cat:'fire', max:30,
+    title:{ en:'Firefighting Lift Trigger Height', tc:'消防電梯觸發高度', sc:'消防电梯触发高度' },
+    sub:{ en:'Building height requiring dedicated fireman’s lift(s)', tc:'須設置專用消防電梯的建築高度', sc:'须设置专用消防电梯的建筑高度' },
+    j:{
+      hk:{ n:30, v:{en:'> 30 m',tc:'> 30 m',sc:'> 30 m'}, note:{en:'Required for buildings exceeding 30 m in height.',tc:'建築物高度超過 30 m 須設消防員電梯。',sc:'建筑物高度超过 30 m 须设消防电梯。'}, ref:'FS Code §D11' },
+      cn:{ n:24, v:{en:'> 24 m / 33 m',tc:'> 24 m / 33 m',sc:'> 24 m / 33 m'}, note:{en:'Public >24 m (Class I); residential >33 m.',tc:'公共建築 >24 m，住宅 >33 m。',sc:'公共建筑 >24 m，住宅 >33 m。'}, ref:'GB 50016 §7.3.1' },
+      sg:{ n:24, v:{en:'> 24 m',tc:'> 24 m',sc:'> 24 m'}, note:{en:'Required if habitable floor >24 m above access.',tc:'最高樓層 >24 m 須設消防電梯。',sc:'最高楼层 >24 m 须设消防电梯。'}, ref:'Fire Code §6.6.4' },
+      uk:{ n:18, v:{en:'> 18 m',tc:'> 18 m',sc:'> 18 m'}, note:{en:'Firefighting shaft + lift required above 18 m.',tc:'超過 18 m 須設消防核心筒及電梯。',sc:'超过 18 m 须设消防核心筒及电梯。'}, ref:'ADB Vol.2 §17.2' }
+    }
+  },
+  {
+    id:'fire-frr', cat:'fire', max:180,
+    title:{ en:'Structural FRR (High-Rise)', tc:'高層結構耐火時效 (FRR)', sc:'高层结构耐火极限' },
+    sub:{ en:'Minimum fire resistance rating for primary columns/beams', tc:'主要柱／樑的最小耐火時效', sc:'主要柱／梁的最小耐火极限' },
+    j:{
+      hk:{ n:120, v:{en:'120 – 240 min',tc:'120 – 240 分鐘',sc:'120 – 240 分钟'}, note:{en:'Depends on compartment & fire load category.',tc:'視防火分區及用途而定。',sc:'视防火分区及用途而定。'}, ref:'FS Code Table C1' },
+      cn:{ n:180, v:{en:'180 min (3.0 hr)',tc:'180 分鐘 (3.0 hr)',sc:'180 分钟 (3.0 hr)'}, note:{en:'Class I high-rise columns 3.0 hr.',tc:'一類高層建築柱耐火極限 3.0 小時。',sc:'一类高层建筑柱耐火极限 3.0 小时。'}, ref:'GB 50016 Table 5.1.2' },
+      sg:{ n:120, v:{en:'120 – 240 min',tc:'120 – 240 分鐘',sc:'120 – 240 分钟'}, note:{en:'2 hr typical; 4 hr for high-hazard/basements.',tc:'一般 2 小時，地庫最高 4 小時。',sc:'一般 2 小时，地下室最高 4 小时。'}, ref:'Fire Code T3.3A' },
+      uk:{ n:120, v:{en:'120 min (REI 120)',tc:'120 分鐘',sc:'120 分钟'}, note:{en:'120 min for buildings >30 m (sprinklered).',tc:'高度 >30 m 結構須達 120 分鐘。',sc:'高度 >30 m 结构须达 120 分钟。'}, ref:'ADB Vol.2 T.B4' }
+    }
+  },
+  {
+    id:'fire-olf-office', cat:'fire', max:12,
+    title:{ en:'Occupant Load Factor (Office)', tc:'辦公室人數密度係數', sc:'办公室人员密度系数' },
+    sub:{ en:'Net/usable floor area per person for exit capacity sizing', tc:'計算出口寬度時每人所佔辦公面積', sc:'计算出口宽度时每人所占办公面积' },
+    j:{
+      hk:{ n:9, v:{en:'9 m² / person',tc:'9 m² / 人',sc:'9 m² / 人'}, note:{en:'Standard office occupancy factor.',tc:'一般辦公室人數密度。',sc:'一般办公室人员密度。'}, ref:'FS Code Table B1' },
+      cn:{ n:10, v:{en:'10 m² / person',tc:'10 m² / 人',sc:'10 m² / 人'}, note:{en:'Typical office design guidance (6–10 m²).',tc:'一般辦公室設計參考 6–10 m²/人。',sc:'一般办公室设计参考 6–10 m²/人。'}, ref:'JGJ 67 §4.2' },
+      sg:{ n:10, v:{en:'10 m² / person',tc:'10 m² / 人',sc:'10 m² / 人'}, note:{en:'Gross floor area per person for offices.',tc:'每 10 m² 總面積計 1 人。',sc:'每 10 m² 总面积计 1 人。'}, ref:'Fire Code T1.4B' },
+      uk:{ n:6, v:{en:'6 m² / person',tc:'6 m² / 人',sc:'6 m² / 人'}, note:{en:'More conservative 6 m²/person in ADB.',tc:'ADB 採用較保守的 6 m²/人。',sc:'ADB 采用较保守的 6 m²/人。'}, ref:'ADB Vol.2 T1.1' }
+    }
+  },
 
-        function setViewMode(mode) {
-            state.viewMode = mode;
-            updateViewModeButtons();
-            renderApp();
-        }
+  // 4. Basements & Below Grade (4)
+  {
+    id:'bsmt-frr', cat:'basement', max:240,
+    title:{ en:'Basement Structural FRR', tc:'地庫結構耐火時效', sc:'地下室结构耐火极限' },
+    sub:{ en:'Minimum fire resistance rating for below-grade elements', tc:'地下樓層承重構件最小耐火時效', sc:'地下楼层承重构件最小耐火极限' },
+    j:{
+      hk:{ n:240, v:{en:'240 min (4.0 hr)',tc:'240 分鐘',sc:'240 分钟'}, note:{en:'Basements generally require 240 min FRR.',tc:'地庫通常須達 240 分鐘耐火時效。',sc:'地下室通常须达 240 分钟耐火极限。'}, ref:'FS Code Table C1' },
+      cn:{ n:180, v:{en:'180 min (3.0 hr)',tc:'180 分鐘',sc:'180 分钟'}, note:{en:'Fire resistance Class I required for basements.',tc:'地下室耐火等級須為一級。',sc:'地下室耐火等级须为一级。'}, ref:'GB 50016 §5.1.3' },
+      sg:{ n:240, v:{en:'240 min (4.0 hr)',tc:'240 分鐘',sc:'240 分钟'}, note:{en:'Up to 4 hr for deep/large basements.',tc:'大型或深層地庫可達 4 小時。',sc:'大型或深层地下室可达 4 小时。'}, ref:'Fire Code T3.3A' },
+      uk:{ n:90, v:{en:'90 – 120 min',tc:'90 – 120 分鐘',sc:'90 – 120 分钟'}, note:{en:'90 min typical (>10 m deep = 120 min).',tc:'一般 90 分鐘；深於 10 m 須 120 分鐘。',sc:'一般 90 分钟；深于 10 m 须 120 分钟。'}, ref:'ADB Vol.2 T.B4' }
+    }
+  },
+  {
+    id:'bsmt-headroom', cat:'basement', max:2600,
+    title:{ en:'Basement Car Park Clear Height', tc:'地庫停車場淨高', sc:'地下车库净高' },
+    sub:{ en:'Minimum headroom beneath ducts, sprinklers & beams', tc:'管線、花灑及樑底以下最小淨空高度', sc:'管线、喷淋及梁底以下最小净空高度' },
+    j:{
+      hk:{ n:2200, v:{en:'2,200 mm',tc:'2,200 mm',sc:'2,200 mm'}, note:{en:'2.2 m private cars; 2.4 m for accessible vans.',tc:'私家車 2.2 m，無障礙車輛 2.4 m。',sc:'小汽车 2.2 m，无障碍车辆 2.4 m。'}, ref:'HKPSG Ch.8' },
+      cn:{ n:2200, v:{en:'2,200 mm',tc:'2,200 mm',sc:'2,200 mm'}, note:{en:'2.2 m min clear height for passenger cars.',tc:'小型汽車停車庫淨高 ≥2.2 m。',sc:'小型汽车停车库净高 ≥2.2 m。'}, ref:'JGJ 100 §4.1.6' },
+      sg:{ n:2200, v:{en:'2,200 mm',tc:'2,200 mm',sc:'2,200 mm'}, note:{en:'2.2 m standard; 2.4 m accessible lot.',tc:'一般 2.2 m，無障礙車位 2.4 m。',sc:'一般 2.2 m，无障碍车位 2.4 m。'}, ref:'LTA VP Code §2.3' },
+      uk:{ n:2100, v:{en:'2,100 mm',tc:'2,100 mm',sc:'2,100 mm'}, note:{en:'2.1 m clear headroom typical for cars.',tc:'一般私家車最小淨高 2.1 m。',sc:'一般小汽车最小净高 2.1 m。'}, ref:'IStructE CP' }
+    }
+  },
+  {
+    id:'bsmt-vent', cat:'basement', max:10,
+    title:{ en:'Basement Mechanical Smoke Extract', tc:'地庫機械排煙換氣次數', sc:'地下室机械排烟换气次数' },
+    sub:{ en:'Typical minimum air changes per hour (ACH) in fire mode', tc:'火警模式下每小時最小換氣次數參考', sc:'火灾模式下每小时最小换气次数参考' },
+    j:{
+      hk:{ n:6, v:{en:'6 ACH (car park)',tc:'6 次/小時',sc:'6 次/小时'}, note:{en:'Dynamic smoke control / 6 ACH baseline.',tc:'動態排煙基準約 6 次/小時。',sc:'动态排烟基准约 6 次/小时。'}, ref:'FSD CoP §5.18' },
+      cn:{ n:6, v:{en:'6 ACH',tc:'6 次/小時',sc:'6 次/小时'}, note:{en:'6 ACH smoke exhaust in underground garages.',tc:'地下車庫排煙量按 6 次/小時計。',sc:'地下车库排烟量按 6 次/小时计。'}, ref:'GB 50067 §8.2' },
+      sg:{ n:9, v:{en:'9 ACH',tc:'9 次/小時',sc:'9 次/小时'}, note:{en:'9 ACH smoke purging in basement car parks.',tc:'地庫停車場排煙須達 9 次/小時。',sc:'地下车库排烟须达 9 次/小时。'}, ref:'Fire Code §7.4' },
+      uk:{ n:10, v:{en:'10 ACH',tc:'10 次/小時',sc:'10 次/小时'}, note:{en:'10 ACH fire mode (6 ACH normal ventilation).',tc:'火警模式 10 ACH（日常 6 ACH）。',sc:'火灾模式 10 ACH（日常 6 ACH）。'}, ref:'ADB Vol.2 §18' }
+    }
+  },
+  {
+    id:'bsmt-waterproof', cat:'basement', max:4,
+    title:{ en:'Basement Waterproofing Grade', tc:'地庫防水等級標準', sc:'地下室防水等级标准' },
+    sub:{ en:'Statutory waterproofing classification for occupied basements', tc:'有人停留地庫的防水等級規定', sc:'有人停留地下室的防水等级规定' },
+    j:{
+      hk:{ n:3, v:{en:'Type B/C (BS 8102)',tc:'Type B/C 基準',sc:'Type B/C 基准'}, note:{en:'Integral concrete + cavity drain system.',tc:'結構自防水配合疏水層設計。',sc:'结构自防水配合疏水层设计。'}, ref:'BD PNAP APP' },
+      cn:{ n:1, v:{en:'Grade 1 (GB 50108)',tc:'一級防水',sc:'一级防水'}, note:{en:'No dampness or leakage permitted.',tc:'不允許滲水，結構表面無濕漬。',sc:'不允许渗水，结构表面无湿渍。'}, ref:'GB 50108 §3.2' },
+      sg:{ n:3, v:{en:'Grade 3 (Dry)',tc:'Grade 3 乾燥',sc:'Grade 3 干燥'}, note:{en:'Totally dry environment required for habitable.',tc:'居室及機房須保持完全乾燥。',sc:'居室及机房须保持完全干燥。'}, ref:'BS 8102 / BCA' },
+      uk:{ n:3, v:{en:'Grade 3 (BS 8102)',tc:'Grade 3 (BS 8102)',sc:'Grade 3 (BS 8102)'}, note:{en:'Totally dry internal environment standard.',tc:'完全乾燥室內環境標準。',sc:'完全干燥室内环境标准。'}, ref:'BS 8102:2022' }
+    }
+  },
 
-        function toggleViewMode() {
-            setViewMode(state.viewMode === 'cards' ? 'table' : 'cards');
-        }
+  // 5. Sanitary & Amenity (4)
+  {
+    id:'sanitary-wc', cat:'sanitary', max:2400,
+    title:{ en:'Accessible Unisex WC Depth', tc:'無障礙獨立廁所深度', sc:'无障碍独立卫生间深度' },
+    sub:{ en:'Typical internal clear depth for wheelchair turning & transfer', tc:'輪椅迴轉及移位的最小室內淨深', sc:'轮椅回转及移位的最小室内净深' },
+    j:{
+      hk:{ n:1750, v:{en:'1,500 × 1,750 mm',tc:'1,500 × 1,750 mm',sc:'1,500 × 1,750 mm'}, note:{en:'Min clear internal 1,500 × 1,750 mm.',tc:'最小淨尺寸 1,500 × 1,750 mm。',sc:'最小净尺寸 1,500 × 1,750 mm。'}, ref:'BFA 2008 §46' },
+      cn:{ n:2000, v:{en:'1,800 × 2,000 mm',tc:'1,800 × 2,000 mm',sc:'1,800 × 2,000 mm'}, note:{en:'Min 4 m² area for independent accessible WC.',tc:'面積不少於 4 m²。',sc:'面积不少于 4 m²。'}, ref:'GB 55019 §3.6' },
+      sg:{ n:1750, v:{en:'1,500 × 1,750 mm',tc:'1,500 × 1,750 mm',sc:'1,500 × 1,750 mm'}, note:{en:'Outward-opening or sliding door required.',tc:'門須外開或採用趟門。',sc:'门须外开或采用推拉门。'}, ref:'BCA Access §5.2' },
+      uk:{ n:2200, v:{en:'1,500 × 2,200 mm',tc:'1,500 × 2,200 mm',sc:'1,500 × 2,200 mm'}, note:{en:'Corner transfer layout.',tc:'標準轉角無障礙佈局。',sc:'标准转角无障碍布局。'}, ref:'ADM Vol.2 D18' }
+    }
+  },
+  {
+    id:'sanitary-ratio', cat:'sanitary', max:50,
+    title:{ en:'Office Female WC Ratio', tc:'辦公室女廁座廁比例', sc:'办公室女厕蹲／坐便比例' },
+    sub:{ en:'Typical number of female occupants served per WC (baseline)', tc:'每個座廁服務的女性人數參考', sc:'每个便器服务的女性人数参考' },
+    j:{
+      hk:{ n:25, v:{en:'1 : 25 (approx.)',tc:'1 : 25',sc:'1 : 25'}, note:{en:'Enhanced under amended B(SSF)R.',tc:'修訂規例已提高女廁比例。',sc:'修订规例已提高女厕比例。'}, ref:'B(SSF)R Table 3' },
+      cn:{ n:20, v:{en:'1 : 20',tc:'1 : 20',sc:'1 : 20'}, note:{en:'Higher ratio applied in modern office codes.',tc:'現代辦公樓標準提高女廁配置。',sc:'现代办公楼标准提高女厕配置。'}, ref:'JGJ 67 §4.4' },
+      sg:{ n:20, v:{en:'1 : 20 (first 60)',tc:'1 : 20',sc:'1 : 20'}, note:{en:'3 WCs for first 60 females in offices.',tc:'首 60 名女性須設 3 個座廁。',sc:'首 60 名女性须设 3 个座便器。'}, ref:'COPEH Table 1' },
+      uk:{ n:25, v:{en:'1 : 25',tc:'1 : 25',sc:'1 : 25'}, note:{en:'BS 6465-1 sanitary provision baseline.',tc:'BS 6465-1 標準基準。',sc:'BS 6465-1 标准基准。'}, ref:'BS 6465-1' }
+    }
+  },
+  {
+    id:'sanitary-cubicle', cat:'sanitary', max:1600,
+    title:{ en:'Standard WC Cubicle Depth', tc:'標準廁格淨深', sc:'标准厕位净深' },
+    sub:{ en:'Minimum internal depth for regular inward-opening stalls', tc:'一般內開門廁格最小淨深', sc:'一般内开门厕位最小净深' },
+    j:{
+      hk:{ n:1500, v:{en:'900 × 1,500 mm',tc:'900 × 1,500 mm',sc:'900 × 1,500 mm'}, note:{en:'Typical office/public stall depth.',tc:'一般辦公及公廁尺寸。',sc:'一般办公及公厕尺寸。'}, ref:'B(SSF)R' },
+      cn:{ n:1400, v:{en:'900 × 1,400 mm',tc:'900 × 1,400 mm',sc:'900 × 1,400 mm'}, note:{en:'1.4 m inward-opening; 1.2 m outward.',tc:'內開 1.4 m，外開 1.2 m。',sc:'内开 1.4 m，外开 1.2 m。'}, ref:'GB 50352' },
+      sg:{ n:1500, v:{en:'900 × 1,500 mm',tc:'900 × 1,500 mm',sc:'900 × 1,500 mm'}, note:{en:'900 mm wide × 1,500 mm deep standard.',tc:'標準寬 900 × 深 1,500 mm。',sc:'标准宽 900 × 深 1,500 mm。'}, ref:'COPEH' },
+      uk:{ n:1500, v:{en:'800 × 1,500 mm',tc:'800 × 1,500 mm',sc:'800 × 1,500 mm'}, note:{en:'450 mm clear turning inside door swing.',tc:'門扇內須留淨空。',sc:'门扇内须留净空。'}, ref:'BS 6465-2' }
+    }
+  },
+  {
+    id:'sanitary-nursing', cat:'sanitary', max:15,
+    title:{ en:'Baby-Care / Nursing Room Trigger', tc:'育嬰室／哺乳室設置門檻', sc:'母婴室设置门槛' },
+    sub:{ en:'Public/commercial floor area triggering mandatory nursing room', tc:'商業或公共建築須設哺乳室之樓面參考', sc:'商业或公共建筑须设母婴室之面积参考' },
+    j:{
+      hk:{ n:10, v:{en:'PNAP APP-157',tc:'PNAP 指引',sc:'PNAP 指引'}, note:{en:'Encouraged with GFA concession in malls/public.',tc:'商場及公共建築設寬免誘因。',sc:'商场及公共建筑设宽免诱因。'}, ref:'APP-157' },
+      cn:{ n:10, v:{en:'≥ 10,000 m² GFA',tc:'≥ 10,000 m²',sc:'≥ 10,000 m²'}, note:{en:'Mandated in large malls/transit hubs.',tc:'大型商場及交通樞紐須設。',sc:'大型商场及交通枢纽须设。'}, ref:'Local Std' },
+      sg:{ n:10, v:{en:'≥ 10,000 m² GFA',tc:'≥ 10,000 m²',sc:'≥ 10,000 m²'}, note:{en:'Lactation room required in large commercial.',tc:'大型商業須設哺乳室。',sc:'大型商业须设哺乳室。'}, ref:'BCA Access §5.5' },
+      uk:{ n:0, v:{en:'Best practice',tc:'最佳實務',sc:'最佳实践'}, note:{en:'Recommended under Equality Act & BS 8300.',tc:'依 BS 8300 建議配置。',sc:'依 BS 8300 建议配置。'}, ref:'BS 8300-2' }
+    }
+  },
 
-        function updateHeaderButtons() {
-            ['hk', 'cn', 'sg', 'uk'].forEach(id => {
-                const btn = document.getElementById(`btn-${id}`);
-                const j = JURISDICTIONS[id];
-                const isActive = state.activeJurisdictions.includes(id);
-                btn.className = `j-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border shadow-sm cursor-pointer ${isActive ? j.pillActive : j.pillInactive + ' opacity-60'}`;
-            });
-        }
+  // 6. Vehicle Access & Parking (5)
+  {
+    id:'parking-bay', cat:'parking', max:5500,
+    title:{ en:'Standard Car Parking Bay Length', tc:'標準私家車位長度', sc:'标准小汽车位长度' },
+    sub:{ en:'Perpendicular (90°) stall length for passenger vehicles', tc:'垂直式 (90°) 私家車位標準長度', sc:'垂直式 (90°) 小汽车位标准长度' },
+    j:{
+      hk:{ n:5000, v:{en:'2.5 × 5.0 m',tc:'2.5 × 5.0 m',sc:'2.5 × 5.0 m'}, note:{en:'Standard private car bay dimension.',tc:'標準私家車位尺寸。',sc:'标准小汽车位尺寸。'}, ref:'HKPSG Ch.8' },
+      cn:{ n:5300, v:{en:'2.4 × 5.3 m',tc:'2.4 × 5.3 m',sc:'2.4 × 5.3 m'}, note:{en:'Perpendicular stall for small passenger cars.',tc:'小型汽車垂直車位。',sc:'小型汽车垂直车位。'}, ref:'JGJ 100 §4.1' },
+      sg:{ n:4800, v:{en:'2.4 × 4.8 m',tc:'2.4 × 4.8 m',sc:'2.4 × 4.8 m'}, note:{en:'Standard 2.4 × 4.8 m stall.',tc:'標準 2.4 × 4.8 m 車位。',sc:'标准 2.4 × 4.8 m 车位。'}, ref:'LTA VP §2.2' },
+      uk:{ n:4800, v:{en:'2.4 × 4.8 m',tc:'2.4 × 4.8 m',sc:'2.4 × 4.8 m'}, note:{en:'2.4 × 4.8 m; 2.5 × 5.0 m for EV bays.',tc:'一般 2.4 × 4.8 m。',sc:'一般 2.4 × 4.8 m。'}, ref:'Local Hwy' }
+    }
+  },
+  {
+    id:'parking-aisle', cat:'parking', max:6500,
+    title:{ en:'90° Parking Aisle Width', tc:'90° 停車場車道寬度', sc:'90° 停车通道宽度' },
+    sub:{ en:'Minimum two-way drive aisle width serving perpendicular bays', tc:'垂直車位雙向行車通道最小寬度', sc:'垂直车位双向行车通道最小宽度' },
+    j:{
+      hk:{ n:6000, v:{en:'6.0 m',tc:'6.0 m',sc:'6.0 m'}, note:{en:'Min 6.0 m aisle for 90° parking.',tc:'90° 泊車最小通道寬 6.0 m。',sc:'90° 停车最小通道宽 6.0 m。'}, ref:'HKPSG Ch.8' },
+      cn:{ n:5500, v:{en:'5.5 m',tc:'5.5 m',sc:'5.5 m'}, note:{en:'Min 5.5 m straight aisle for small cars.',tc:'小型汽車最小通車道 5.5 m。',sc:'小型汽车最小通车道 5.5 m。'}, ref:'JGJ 100 §4.1' },
+      sg:{ n:6000, v:{en:'6.0 m',tc:'6.0 m',sc:'6.0 m'}, note:{en:'6.0 m two-way drive aisle.',tc:'雙向通道寬 6.0 m。',sc:'双向通道宽 6.0 m。'}, ref:'LTA VP §2.2' },
+      uk:{ n:6000, v:{en:'6.0 m',tc:'6.0 m',sc:'6.0 m'}, note:{en:'Standard 6.0 m manoeuvring aisle.',tc:'標準 6.0 m 迴車通道。',sc:'标准 6.0 m 回车通道。'}, ref:'IStructE CP' }
+    }
+  },
+  {
+    id:'parking-ramp', cat:'parking', max:16,
+    title:{ en:'Vehicular Ramp Max Gradient', tc:'行車斜道最大坡度', sc:'汽车坡道最大坡度' },
+    sub:{ en:'Maximum longitudinal slope for straight car park ramps', tc:'直線停車場斜道最大縱坡', sc:'直线车库坡道最大纵坡' },
+    j:{
+      hk:{ n:12, v:{en:'1:8.3 (12%)',tc:'1:8.3 (12%)',sc:'1:8.3 (12%)'}, note:{en:'Max 1:8 straight; transitions required.',tc:'直線最大 1:8，須設過渡坡。',sc:'直线最大 1:8，须设过渡坡。'}, ref:'HKPSG Ch.8' },
+      cn:{ n:15, v:{en:'15% (1:6.7)',tc:'15% (1:6.7)',sc:'15% (1:6.7)'}, note:{en:'Max 15% straight; 12% curved ramp.',tc:'直線最大 15%，曲線 12%。',sc:'直线最大 15%，曲线 12%。'}, ref:'JGJ 100 §4.2' },
+      sg:{ n:12, v:{en:'1:8.3 (12%)',tc:'1:8.3 (12%)',sc:'1:8.3 (12%)'}, note:{en:'1:8.3 max straight ramp slope.',tc:'直線最大坡度 1:8.3。',sc:'直线最大坡度 1:8.3。'}, ref:'LTA VP §2.4' },
+      uk:{ n:10, v:{en:'1:10 (10%)',tc:'1:10 (10%)',sc:'1:10 (10%)'}, note:{en:'1:10 preferred; up to 1:8 short ramps.',tc:'建議 1:10，短斜道可至 1:8。',sc:'建议 1:10，短坡道可至 1:8。'}, ref:'IStructE CP' }
+    }
+  },
+  {
+    id:'parking-eva', cat:'parking', max:14,
+    title:{ en:'Fire Appliance Turning Radius', tc:'消防車轉彎半徑', sc:'消防车转弯半径' },
+    sub:{ en:'Minimum outer turning radius for Emergency Vehicular Access', tc:'緊急車輛通道（EVA）最小轉彎半徑參考', sc:'消防车道最小转弯半径参考' },
+    j:{
+      hk:{ n:10, v:{en:'R 10 m (outer)',tc:'R 10 m（外）',sc:'R 10 m（外）'}, note:{en:'7.3 m wide EVA carriageway.',tc:'車道寬 7.3 m。',sc:'车道宽 7.3 m。'}, ref:'FS Code §D4' },
+      cn:{ n:12, v:{en:'R 12 m',tc:'R 12 m',sc:'R 12 m'}, note:{en:'9 m standard; 12 m ladder trucks.',tc:'普通 9 m；登高車 12 m。',sc:'普通 9 m；登高车 12 m。'}, ref:'GB 50016 §7.1.9' },
+      sg:{ n:10.5, v:{en:'R 10.5 m',tc:'R 10.5 m',sc:'R 10.5 m'}, note:{en:'Fire engine accessway outer radius.',tc:'消防車道外緣半徑。',sc:'消防车道外缘半径。'}, ref:'Fire Code §4.2.2' },
+      uk:{ n:10.5, v:{en:'R 10.5 m',tc:'R 10.5 m',sc:'R 10.5 m'}, note:{en:'16.8 m turning circle between kerbs.',tc:'路緣間直徑約 16.8 m。',sc:'路缘间直径约 16.8 m。'}, ref:'ADB Vol.2 T15.2' }
+    }
+  },
+  {
+    id:'parking-ev', cat:'parking', max:100,
+    title:{ en:'EV Charging Readiness (New)', tc:'新建電動車充電準備率', sc:'新建充电桩预留比例' },
+    sub:{ en:'Target share of new stalls with EV-ready conduits/chargers', tc:'新建車位須預留電動車充電條件之比例', sc:'新建车位须预留充电条件之比例' },
+    j:{
+      hk:{ n:100, v:{en:'100% EV-ready',tc:'100% 預留',sc:'100% 预留'}, note:{en:'Required for GFA exemption on car parks.',tc:'須 100% 預留以獲總樓面寬免。',sc:'须 100% 预留以获总楼面宽免。'}, ref:'PNAP APP-111' },
+      cn:{ n:100, v:{en:'100% conduit',tc:'100% 預留管線',sc:'100% 预留管线'}, note:{en:'100% residential spaces EV-ready.',tc:'新建住宅 100% 預留安裝條件。',sc:'新建住宅 100% 预留安装条件。'}, ref:'Local EV Policy' },
+      sg:{ n:100, v:{en:'100% EV-ready',tc:'100% 預留',sc:'100% 预留'}, note:{en:'EV-ready power capacity under EVCA.',tc:'依 EVCA 須具充電電力容量。',sc:'依 EVCA 须具充电电力容量。'}, ref:'LTA EVCA' },
+      uk:{ n:20, v:{en:'20%+ active (100% res.)',tc:'20%+ 充電樁',sc:'20%+ 充电桩'}, note:{en:'Approved Doc S mandates active & cable routes.',tc:'ADB/ADS 強制新樓設充電樁。',sc:'Approved Doc S 强制设桩。'}, ref:'Approved Doc S' }
+    }
+  },
 
-        function updateViewModeButtons() {
-            const cardsBtn = document.getElementById('view-cards');
-            const tableBtn = document.getElementById('view-table');
-            const mobileLabel = document.getElementById('mobile-mode-label');
+  // 7. Space, Light & Envelope (5)
+  {
+    id:'env-height', cat:'env', max:3000,
+    title:{ en:'Habitable Room Clear Height', tc:'居室最小淨層高', sc:'居室最小净层高' },
+    sub:{ en:'Minimum floor-to-ceiling height for residential habitable rooms', tc:'住宅居室由完成面至天花板的最小淨高', sc:'住宅居室由完成面至吊顶的最小净高' },
+    j:{
+      hk:{ n:2500, v:{en:'2,500 mm',tc:'2,500 mm',sc:'2,500 mm'}, note:{en:'Finished floor to underside of ceiling.',tc:'完成面至天花底面。',sc:'完成面至天花底面。'}, ref:'B(P)R Reg. 24' },
+      cn:{ n:2400, v:{en:'2,400 mm',tc:'2,400 mm',sc:'2,400 mm'}, note:{en:'Clear ≥2.4 m; storey height ≥2.8 m.',tc:'淨高 ≥2.4 m，層高 ≥2.8 m。',sc:'净高 ≥2.4 m，层高 ≥2.8 m。'}, ref:'GB 50096 §5.5.2' },
+      sg:{ n:2400, v:{en:'2,400 mm',tc:'2,400 mm',sc:'2,400 mm'}, note:{en:'Min 2.4 m habitable ceiling height.',tc:'最小天花淨高 2.4 m。',sc:'最小天花净高 2.4 m。'}, ref:'AD F §F.3' },
+      uk:{ n:2300, v:{en:'2,300 mm',tc:'2,300 mm',sc:'2,300 mm'}, note:{en:'2.3 m for ≥75% of Gross Internal Area.',tc:'至少 75% 淨面積須達 2.3 m。',sc:'至少 75% 净面积须达 2.3 m。'}, ref:'UK NDSS §10' }
+    }
+  },
+  {
+    id:'env-separation', cat:'env', max:24,
+    title:{ en:'Building / Tower Separation', tc:'建築物／塔樓間距', sc:'建筑物／塔楼间距' },
+    sub:{ en:'Typical window-to-window privacy & daylight separation guidance', tc:'對窗私隱與採光的典型樓宇間距參考', sc:'对窗隐私与采光的典型楼宇间距参考' },
+    j:{
+      hk:{ n:15, v:{en:'15 m (typ.)',tc:'15 m（參考）',sc:'15 m（参考）'}, note:{en:'Governed by SBD & daylight planes.',tc:'受可持續建築設計指引約束。',sc:'受可持续建筑设计指引约束。'}, ref:'APP-152 SBD' },
+      cn:{ n:24, v:{en:'18 – 24 m+',tc:'18 – 24 m+',sc:'18 – 24 m+'}, note:{en:'Driven by winter solstice sunlight hours.',tc:'受冬至日照時數控制。',sc:'受冬至日照时数控制。'}, ref:'GB 50180 §4.0.9' },
+      sg:{ n:12, v:{en:'12 m (min)',tc:'12 m（最小）',sc:'12 m（最小）'}, note:{en:'Typical setback for high-rise blocks.',tc:'高層住宅常見最小樓距。',sc:'高层住宅常见最小楼距。'}, ref:'URA DC' },
+      uk:{ n:21, v:{en:'18 – 21 m',tc:'18 – 21 m',sc:'18 – 21 m'}, note:{en:'Back-to-back window privacy distance.',tc:'背對背居室對望私隱距離。',sc:'背对背居室对望隐私距离。'}, ref:'Local SPD' }
+    }
+  },
+  {
+    id:'env-window', cat:'env', max:15,
+    title:{ en:'Glazed Area to Floor Area Ratio', tc:'採光窗地面積比', sc:'采光窗地面积比' },
+    sub:{ en:'Minimum natural daylight glazing area as % of room floor area', tc:'居室自然採光窗面積佔地坪最小比例', sc:'居室自然采光窗面积占地坪最小比例' },
+    j:{
+      hk:{ n:10, v:{en:'1/10 (10%)',tc:'1/10 (10%)',sc:'1/10 (10%)'}, note:{en:'Min glazed area ≥10% of floor area.',tc:'窗玻璃面積 ≥ 樓面 1/10。',sc:'窗玻璃面积 ≥ 楼面 1/10。'}, ref:'B(P)R Reg. 30' },
+      cn:{ n:14, v:{en:'1/7 (14.3%)',tc:'1/7 (14.3%)',sc:'1/7 (14.3%)'}, note:{en:'Bedrooms/living rooms ≥1/7 window-to-floor.',tc:'居室窗地面積比 ≥ 1/7。',sc:'居室窗地面积比 ≥ 1/7。'}, ref:'GB 50033' },
+      sg:{ n:10, v:{en:'10%',tc:'10%',sc:'10%'}, note:{en:'Min 10% aggregate window area.',tc:'窗總面積不少於 10%。',sc:'窗总面积不少于 10%。'}, ref:'AD G §G.3' },
+      uk:{ n:5, v:{en:'BRE daylight guidance',tc:'BRE 採光指引',sc:'BRE 采光指引'}, note:{en:'Performance-based (no fixed statutory ratio).',tc:'採用性能導向評估。',sc:'采用性能导向评估。'}, ref:'BS EN 17037' }
+    }
+  },
+  {
+    id:'env-1bed', cat:'env', max:55,
+    title:{ en:'Min 1-Bedroom Dwelling Area', tc:'一房住宅最小面積', sc:'一居室最小面积' },
+    sub:{ en:'Indicative minimum internal floor area for 1-bed/2-person flat', tc:'一房兩人單位最小室內面積參考', sc:'一室两人户型最小室内面积参考' },
+    j:{
+      hk:{ n:26, v:{en:'26 m² (saleable)',tc:'26 m²（實用）',sc:'26 m²（实用）'}, note:{en:'Government land sale minimum flat size.',tc:'賣地條款最低面積要求。',sc:'卖地条款最低面积要求。'}, ref:'Lands Dept' },
+      cn:{ n:35, v:{en:'35 m² (typ.)',tc:'35 m²（參考）',sc:'35 m²（参考）'}, note:{en:'Minimum room sizes govern total area.',tc:'受臥室及起居室最小面積控制。',sc:'受卧室及起居室最小面积控制。'}, ref:'GB 50096' },
+      sg:{ n:35, v:{en:'35 m² (min)',tc:'35 m²（最小）',sc:'35 m²（最小）'}, note:{en:'Minimum internal size for new shoebox units.',tc:'私人住宅單位最小面積限制。',sc:'私人住宅单位最小面积限制。'}, ref:'URA DC' },
+      uk:{ n:50, v:{en:'50 m² (1B2P)',tc:'50 m² (1B2P)',sc:'50 m² (1B2P)'}, note:{en:'UK NDSS 50 m² GIA for 1-bed 2-person.',tc:'英國國家標準一房兩人 50 m²。',sc:'英国国家标准一房两人 50 m²。'}, ref:'UK NDSS' }
+    }
+  },
+  {
+    id:'env-balcony', cat:'env', max:15,
+    title:{ en:'Open Balcony Daylight Credit', tc:'露台採光／面積寬免參考', sc:'阳台采光／面积折算' },
+    sub:{ en:'Typical statutory treatment of open balconies in GFA/plot ratio', tc:'開放式露台於總樓面面積計算方式', sc:'开放式阳台于建筑面积计算方式' },
+    j:{
+      hk:{ n:10, v:{en:'Up to 10% cap',tc:'10% 上限寬免',sc:'10% 上限宽免'}, note:{en:'Part of overall 10% GFA concession cap.',tc:'計入 10% 環保設施寬免上限。',sc:'计入 10% 环保设施宽免上限。'}, ref:'PNAP APP-151' },
+      cn:{ n:50, v:{en:'50% counted',tc:'按一半計面',sc:'按一半计面'}, note:{en:'Unenclosed balconies count at 50% area.',tc:'開敞陽台按投影面積 1/2 計算。',sc:'开敞阳台按投影面积 1/2 计算。'}, ref:'GB/T 50353' },
+      sg:{ n:10, v:{en:'10% bonus GFA',tc:'額外 10% GFA',sc:'额外 10% GFA'}, note:{en:'Counted in GFA; bonus capped at 10%.',tc:'可獲額外獎勵總樓面面積。',sc:'可获额外奖励总建筑面积。'}, ref:'URA GFA' },
+      uk:{ n:0, v:{en:'External amenity',tc:'室外休憩空間',sc:'室外休憩空间'}, note:{en:'Excluded from GIA; counts to amenity.',tc:'不計入淨室內面積 GIA。',sc:'不计入净室内面积 GIA。'}, ref:'RICS PM' }
+    }
+  },
 
-            if (state.viewMode === 'cards') {
-                cardsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white text-slate-900 shadow-sm';
-                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-500 hover:text-slate-900';
-                if (mobileLabel) mobileLabel.textContent = 'Matrix';
-            } else {
-                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white text-slate-900 shadow-sm';
-                cardsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-500 hover:text-slate-900';
-                if (mobileLabel) mobileLabel.textContent = 'Cards';
-            }
-        }
+  // 8. Structure & Loads (4)
+  {
+    id:'struct-ll-office', cat:'structure', max:4,
+    title:{ en:'Imposed Load — General Office', tc:'結構活荷載 — 一般辦公室', sc:'楼面活荷载 — 一般办公室' },
+    sub:{ en:'Characteristic uniformly distributed live load (kN/m²)', tc:'一般辦公區域均佈活荷載標準值', sc:'一般办公区域均布活荷载标准值' },
+    j:{
+      hk:{ n:3, v:{en:'3.0 kN/m²',tc:'3.0 kN/m²',sc:'3.0 kN/m²'}, note:{en:'3.0 kPa general office; 4.0+ corridors.',tc:'辦公 3.0 kPa，走廊 4.0+ kPa。',sc:'办公 3.0 kPa，走廊 4.0+ kPa。'}, ref:'HK Wind/Load Code' },
+      cn:{ n:2.5, v:{en:'2.5 kN/m²',tc:'2.5 kN/m²',sc:'2.5 kN/m²'}, note:{en:'GB 50009 updated office live load.',tc:'新版荷載規範一般辦公 2.5 kN/m²。',sc:'新版荷载规范一般办公 2.5 kN/m²。'}, ref:'GB 50009 T5.1.1' },
+      sg:{ n:2.5, v:{en:'2.5 kN/m²',tc:'2.5 kN/m²',sc:'2.5 kN/m²'}, note:{en:'Eurocode 1 Category B (2.0–3.0 kN/m²).',tc:'Eurocode 1 B 類基準。',sc:'Eurocode 1 B 类基准。'}, ref:'SS EN 1991-1-1' },
+      uk:{ n:2.5, v:{en:'2.5 kN/m²',tc:'2.5 kN/m²',sc:'2.5 kN/m²'}, note:{en:'EC1 UK NA Category B1 general office.',tc:'英國國家附錄 2.5 kN/m²。',sc:'英国国家附录 2.5 kN/m²。'}, ref:'BS EN 1991-1-1' }
+    }
+  },
+  {
+    id:'struct-ll-res', cat:'structure', max:3,
+    title:{ en:'Imposed Load — Residential', tc:'結構活荷載 — 住宅', sc:'楼面活荷载 — 住宅' },
+    sub:{ en:'Characteristic live load for domestic rooms (kN/m²)', tc:'住宅居室均佈活荷載標準值', sc:'住宅居室均布活荷载标准值' },
+    j:{
+      hk:{ n:2, v:{en:'2.0 kN/m²',tc:'2.0 kN/m²',sc:'2.0 kN/m²'}, note:{en:'2.0 kPa domestic; 3.0 kPa balconies.',tc:'居室 2.0 kPa，露台 3.0 kPa。',sc:'居室 2.0 kPa，阳台 3.0 kPa。'}, ref:'CoP Dead & Imposed' },
+      cn:{ n:2, v:{en:'2.0 kN/m²',tc:'2.0 kN/m²',sc:'2.0 kN/m²'}, note:{en:'Standard domestic dwelling load.',tc:'標準住宅樓面活荷載。',sc:'标准住宅楼面活荷载。'}, ref:'GB 50009 T5.1.1' },
+      sg:{ n:1.5, v:{en:'1.5 kN/m²',tc:'1.5 kN/m²',sc:'1.5 kN/m²'}, note:{en:'Category A1 domestic floors.',tc:'A1 類住宅樓面 1.5 kN/m²。',sc:'A1 类住宅楼面 1.5 kN/m²。'}, ref:'SS EN 1991-1-1' },
+      uk:{ n:1.5, v:{en:'1.5 kN/m²',tc:'1.5 kN/m²',sc:'1.5 kN/m²'}, note:{en:'Category A1 all domestic rooms.',tc:'A1 類住宅居室 1.5 kN/m²。',sc:'A1 类住宅居室 1.5 kN/m²。'}, ref:'BS EN 1991-1-1' }
+    }
+  },
+  {
+    id:'struct-guard-load', cat:'structure', max:2,
+    title:{ en:'Barrier Line Load (Public)', tc:'護欄水平線荷載（公共）', sc:'护栏水平线荷载（公共）' },
+    sub:{ en:'Horizontal design line load on public balustrades (kN/m)', tc:'公共護欄頂部水平設計線荷載', sc:'公共护栏顶部水平设计线荷载' },
+    j:{
+      hk:{ n:1.5, v:{en:'1.5 kN/m',tc:'1.5 kN/m',sc:'1.5 kN/m'}, note:{en:'0.75 res. / 1.5 public / 3.0 crowd.',tc:'住宅 0.75 / 公共 1.5 / 擠擁 3.0。',sc:'住宅 0.75 / 公共 1.5 / 拥挤 3.0。'}, ref:'CoP Dead & Imposed' },
+      cn:{ n:1.0, v:{en:'1.0 kN/m',tc:'1.0 kN/m',sc:'1.0 kN/m'}, note:{en:'1.0 kN/m public; higher in assembly.',tc:'公共建築 1.0 kN/m。',sc:'公共建筑 1.0 kN/m。'}, ref:'GB 50009 §5.5.2' },
+      sg:{ n:1.5, v:{en:'1.5 kN/m',tc:'1.5 kN/m',sc:'1.5 kN/m'}, note:{en:'1.5 kN/m for congested public areas.',tc:'公共區域 1.5 kN/m。',sc:'公共区域 1.5 kN/m。'}, ref:'SS EN 1991-1-1' },
+      uk:{ n:1.5, v:{en:'1.5 kN/m',tc:'1.5 kN/m',sc:'1.5 kN/m'}, note:{en:'0.74 res. / 1.5 public / 3.0 C5.',tc:'依用途分級 0.74 至 3.0 kN/m。',sc:'依用途分级 0.74 至 3.0 kN/m。'}, ref:'BS EN 1991-1-1 NA' }
+    }
+  },
+  {
+    id:'struct-drift', cat:'structure', max:600,
+    title:{ en:'Lateral Wind Drift Limit', tc:'風荷載層間位移限值', sc:'风荷载层间位移限值' },
+    sub:{ en:'Typical overall tower lateral deflection ratio (H/N)', tc:'高層建築頂部側向位移比參考 (H/N)', sc:'高层建筑顶点侧向位移比参考 (H/N)' },
+    j:{
+      hk:{ n:500, v:{en:'H / 500',tc:'H / 500',sc:'H / 500'}, note:{en:'Strict typhoon wind code limit.',tc:'颱風地區嚴格側移控制。',sc:'台风地区严格侧移控制。'}, ref:'HK Wind Code' },
+      cn:{ n:500, v:{en:'H / 500 (to 1/800)',tc:'H / 500',sc:'H / 500'}, note:{en:'Varies by height & structural system.',tc:'視高度及結構體系而定。',sc:'视高度及结构体系而定。'}, ref:'JGJ 3 §3.7.3' },
+      sg:{ n:500, v:{en:'H / 500',tc:'H / 500',sc:'H / 500'}, note:{en:'Serviceability drift limit.',tc:'正常使用極限狀態限值。',sc:'正常使用极限状态限值。'}, ref:'EC1 / BCA' },
+      uk:{ n:500, v:{en:'H / 500',tc:'H / 500',sc:'H / 500'}, note:{en:'Common tall building serviceability target.',tc:'高層常見舒適度控制目標。',sc:'高层常见舒适度控制目标。'}, ref:'BS EN 1991-1-4' }
+    }
+  },
 
-        // ==========================================
-        // 6. RENDERING FUNCTIONS
-        // ==========================================
-        function renderCategories() {
-            const container = document.getElementById('category-filters');
-            container.innerHTML = CATEGORIES.map(cat => {
-                const active = state.selectedCategory === cat.id;
-                return `
-                    <button onclick="setCategory('${cat.id}')" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all border ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
-                        ${cat.name}
-                    </button>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
+  // 9. Facade & Materials (4)
+  {
+    id:'facade-cladding', cat:'facade', max:3,
+    title:{ en:'High-Rise Cladding Combustibility', tc:'高層幕牆燃燒性能等級', sc:'高层幕墙燃烧性能等级' },
+    sub:{ en:'Reaction-to-fire requirement for external wall insulation/cladding', tc:'高層外牆保溫及飾面材料防火等級', sc:'高层外墙保温及饰面材料防火等级' },
+    j:{
+      hk:{ n:1, v:{en:'Non-combustible',tc:'不燃材料',sc:'不燃材料'}, note:{en:'BS 476 / EN 13501-1 Class A1/A2.',tc:'須達 A1/A2 級不燃標準。',sc:'须达 A1/A2 级不燃标准。'}, ref:'FS Code §C15' },
+      cn:{ n:1, v:{en:'Class A (GB 8624)',tc:'A 級不燃',sc:'A 级不燃'}, note:{en:'Class A required for high-rise curtain walls.',tc:'高層外牆保溫須為 A 級。',sc:'高层外墙保温须为 A 级。'}, ref:'GB 50016 §6.7' },
+      sg:{ n:1, v:{en:'Class 0 / A2',tc:'Class 0 / A2',sc:'Class 0 / A2'}, note:{en:'Non-combustible / limited combustibility.',tc:'不燃或難燃標準。',sc:'不燃或难燃标准。'}, ref:'Fire Code §3.5' },
+      uk:{ n:1, v:{en:'A2-s1,d0 (>18 m)',tc:'A2-s1,d0 (>18 m)',sc:'A2-s1,d0 (>18 m)'}, note:{en:'Combustible cladding banned >18 m residential.',tc:'18 m 以上住宅禁用可燃外牆。',sc:'18 m 以上住宅禁用可燃外墙。'}, ref:'ADB Reg. 7(2)' }
+    }
+  },
+  {
+    id:'facade-glass-safety', cat:'facade', max:1000,
+    title:{ en:'Critical Safety Glazing Height', tc:'安全玻璃設置臨界高度', sc:'安全玻璃设置临界高度' },
+    sub:{ en:'Glazing below this height above FFL requires safety glass', tc:'完成面以上須採用安全玻璃的高度', sc:'完成面以上须采用安全玻璃的高度' },
+    j:{
+      hk:{ n:800, v:{en:'≤ 800 mm (typ.)',tc:'≤ 800 mm',sc:'≤ 800 mm'}, note:{en:'Tempered/laminated safety glass in low sills.',tc:'低窗台須用鋼化或夾層玻璃。',sc:'低窗台须用钢化或夹层玻璃。'}, ref:'CoP Glass' },
+      cn:{ n:900, v:{en:'≤ 900 mm / >7 st.',tc:'≤ 900 mm',sc:'≤ 900 mm'}, note:{en:'Safety glass mandatory above 7 storeys.',tc:'7 層及以上外窗須用安全玻璃。',sc:'7 层及以上外窗须用安全玻璃。'}, ref:'JGJ 113' },
+      sg:{ n:800, v:{en:'≤ 800 mm',tc:'≤ 800 mm',sc:'≤ 800 mm'}, note:{en:'Low-level glazing & doors require safety glass.',tc:'低位玻璃及門須用安全玻璃。',sc:'低位玻璃及门须用安全玻璃。'}, ref:'AD H' },
+      uk:{ n:800, v:{en:'≤ 800 mm (1,500 door)',tc:'≤ 800 mm',sc:'≤ 800 mm'}, note:{en:'800 mm windows; 1,500 mm beside doors.',tc:'窗 800 mm，門旁 1,500 mm。',sc:'窗 800 mm，门旁 1,500 mm。'}, ref:'ADK §5' }
+    }
+  },
+  {
+    id:'facade-spandrel', cat:'facade', max:1200,
+    title:{ en:'Vertical Fire Spandrel Separation', tc:'層間防火裙牆高度', sc:'层间防火窗槛墙高度' },
+    sub:{ en:'Solid vertical separation between openings on consecutive floors', tc:'相鄰樓層外牆開口之間的實體高度', sc:'相邻楼层外墙开口之间的实体高度' },
+    j:{
+      hk:{ n:900, v:{en:'900 mm (typ.)',tc:'900 mm',sc:'900 mm'}, note:{en:'Or horizontal projection ≥500 mm.',tc:'或設 ≥500 mm 水平挑板。',sc:'或设 ≥500 mm 水平挑板。'}, ref:'FS Code §C15' },
+      cn:{ n:1200, v:{en:'1,200 mm (800 spr.)',tc:'1,200 mm（噴淋 800）',sc:'1,200 mm（喷淋 800）'}, note:{en:'1.2 m unsprinklered; 0.8 m sprinklered.',tc:'無噴淋 1.2 m，有噴淋 0.8 m。',sc:'无喷淋 1.2 m，有喷淋 0.8 m。'}, ref:'GB 50016 §6.2.5' },
+      sg:{ n:1000, v:{en:'1,000 mm',tc:'1,000 mm',sc:'1,000 mm'}, note:{en:'1.0 m vertical or 500 mm horizontal projection.',tc:'垂直 1.0 m 或水平 500 mm。',sc:'垂直 1.0 m 或水平 500 mm。'}, ref:'Fire Code §3.5.3' },
+      uk:{ n:1000, v:{en:'Cavity barriers',tc:'空腔防火封堵',sc:'空腔防火封堵'}, note:{en:'Perimeter cavity barriers at floor lines.',tc:'每層樓板線須設空腔封堵。',sc:'每层楼板线须设空腔封堵。'}, ref:'ADB Vol.2 §9' }
+    }
+  },
+  {
+    id:'facade-reflect', cat:'facade', max:30,
+    title:{ en:'Exterior Glass Reflectance Limit', tc:'外牆玻璃反射率上限', sc:'外墙玻璃反射率上限' },
+    sub:{ en:'Max visible light external reflectance to prevent solar glare', tc:'防止光污染的外牆玻璃可見光反射率上限', sc:'防止光污染的外墙玻璃可见光反射率上限' },
+    j:{
+      hk:{ n:20, v:{en:'≤ 20%',tc:'≤ 20%',sc:'≤ 20%'}, note:{en:'Recommended under BEAM / BD guidance.',tc:'建議不高於 20% 以減眩光。',sc:'建议不高于 20% 以减眩光。'}, ref:'PNAP APP-152' },
+      cn:{ n:30, v:{en:'≤ 30%',tc:'≤ 30%',sc:'≤ 30%'}, note:{en:'Strict glare limits in urban districts.',tc:'城市中心區通常限制 ≤30%。',sc:'城市中心区通常限制 ≤30%。'}, ref:'GB/T 18091' },
+      sg:{ n:20, v:{en:'≤ 20%',tc:'≤ 20%',sc:'≤ 20%'}, note:{en:'Maximum daylight reflectance for facades.',tc:'BCA 外牆最大日光反射率 20%。',sc:'BCA 外墙最大日光反射率 20%。'}, ref:'BCA ETTV' },
+      uk:{ n:15, v:{en:'Glare assessment',tc:'眩光評估',sc:'眩光评估'}, note:{en:'Assessed through planning solar glare study.',tc:'規劃階段須提交眩光分析。',sc:'规划阶段须提交眩光分析。'}, ref:'Local Planning' }
+    }
+  },
 
-        function getFilteredRegulations() {
-            const q = document.getElementById('search-input').value.trim().toLowerCase();
-            return REGULATIONS.filter(reg => {
-                const matchesCat = state.selectedCategory === 'all' || reg.category === state.selectedCategory;
-                if (!matchesCat) return false;
-                if (!q) return true;
-                const haystack = `${reg.title} ${reg.subtitle} ${reg.category} ` + 
-                    Object.values(reg.data).map(d => `${d.value} ${d.detail} ${d.clause} ${d.sourceTitle}`).join(' ');
-                return haystack.toLowerCase().includes(q);
-            });
-        }
+  // 10. Acoustics & Vibration (3)
+  {
+    id:'acoust-air', cat:'acoustics', max:55,
+    title:{ en:'Party Wall Airborne Sound (DnT,w)', tc:'分戶牆空氣聲隔聲', sc:'分户墙空气声隔声' },
+    sub:{ en:'Minimum airborne sound insulation rating between dwellings (dB)', tc:'住宅分戶牆最小空氣聲隔聲量', sc:'住宅分户墙最小空气声隔声量' },
+    j:{
+      hk:{ n:45, v:{en:'DnT,w ≥ 45 dB',tc:'≥ 45 dB',sc:'≥ 45 dB'}, note:{en:'Typical residential acoustic benchmark.',tc:'一般住宅隔聲參考值。',sc:'一般住宅隔声参考值。'}, ref:'BEAM Plus IEQ' },
+      cn:{ n:45, v:{en:'Rw ≥ 45 dB',tc:'Rw ≥ 45 dB',sc:'Rw ≥ 45 dB'}, note:{en:'Standard residential party wall minimum.',tc:'住宅分戶牆最低標準 45 dB。',sc:'住宅分户墙最低标准 45 dB。'}, ref:'GB 50118 §4.2' },
+      sg:{ n:45, v:{en:'DnT,w ≥ 45 dB',tc:'≥ 45 dB',sc:'≥ 45 dB'}, note:{en:'Green Mark / SS 356 baseline.',tc:'Green Mark 聲學基準。',sc:'Green Mark 声学基准。'}, ref:'SS 356' },
+      uk:{ n:45, v:{en:'DnT,w+Ctr ≥ 45 dB',tc:'≥ 45 dB',sc:'≥ 45 dB'}, note:{en:'Mandatory statutory test for new dwellings.',tc:'新住宅法定驗收要求。',sc:'新住宅法定验收要求。'}, ref:'Approved Doc E' }
+    }
+  },
+  {
+    id:'acoust-impact', cat:'acoustics', max:75,
+    title:{ en:'Party Floor Impact Sound (LnT,w)', tc:'分戶樓板撞擊聲隔聲', sc:'分户楼板撞击声隔声' },
+    sub:{ en:'Max permitted impact sound level (lower = quieter, dB)', tc:'樓板允許最大撞擊聲壓級（越低越靜）', sc:'楼板允许最大撞击声压级（越低越静）' },
+    j:{
+      hk:{ n:65, v:{en:'≤ 65 dB (typ.)',tc:'≤ 65 dB',sc:'≤ 65 dB'}, note:{en:'Acoustic mat / floating screed target.',tc:'通常配合隔聲墊或浮築地台。',sc:'通常配合隔声垫或浮筑地台。'}, ref:'BEAM Plus IEQ' },
+      cn:{ n:75, v:{en:'≤ 75 dB (65 high)',tc:'≤ 75 dB',sc:'≤ 75 dB'}, note:{en:'≤75 dB general; ≤65 dB high-standard.',tc:'一般 ≤75 dB，高標準 ≤65 dB。',sc:'一般 ≤75 dB，高标准 ≤65 dB。'}, ref:'GB 50118 §4.2' },
+      sg:{ n:62, v:{en:'≤ 62 dB',tc:'≤ 62 dB',sc:'≤ 62 dB'}, note:{en:'SS 356 recommended ceiling target.',tc:'SS 356 建議目標。',sc:'SS 356 建议目标。'}, ref:'SS 356' },
+      uk:{ n:62, v:{en:"L'nT,w ≤ 62 dB",tc:'≤ 62 dB',sc:'≤ 62 dB'}, note:{en:'Mandatory statutory test on new builds.',tc:'法定強制測試上限 62 dB。',sc:'法定强制测试上限 62 dB。'}, ref:'Approved Doc E' }
+    }
+  },
+  {
+    id:'acoust-traffic', cat:'acoustics', max:75,
+    title:{ en:'External Road Traffic Noise Limit', tc:'住宅交通噪音限值', sc:'住宅交通噪声限值' },
+    sub:{ en:'Typical L10/Leq daytime facade noise target for new homes (dBA)', tc:'新建住宅日間交通噪音目標參考', sc:'新建住宅昼间交通噪声目标参考' },
+    j:{
+      hk:{ n:70, v:{en:'L10(1h) ≤ 70 dBA',tc:'≤ 70 dBA',sc:'≤ 70 dBA'}, note:{en:'HKPSG road traffic noise criterion.',tc:'HKPSG 道路交通噪音準則。',sc:'HKPSG 道路交通噪声准则。'}, ref:'HKPSG Ch.9' },
+      cn:{ n:70, v:{en:'Leq ≤ 70 dBA (day)',tc:'日間 ≤ 70 dBA',sc:'昼间 ≤ 70 dBA'}, note:{en:'Zone 4a roadside limit (55 dBA night).',tc:'4a 類區晝間 70、夜間 55 dBA。',sc:'4a 类区昼间 70、夜间 55 dBA。'}, ref:'GB 3096' },
+      sg:{ n:67, v:{en:'Leq(1h) ≤ 67 dBA',tc:'≤ 67 dBA',sc:'≤ 67 dBA'}, note:{en:'NEA boundary noise guideline.',tc:'NEA 邊界噪音指引。',sc:'NEA 边界噪声指引。'}, ref:'NEA Guidelines' },
+      uk:{ n:55, v:{en:'55 dBA external',tc:'室外 55 dBA',sc:'室外 55 dBA'}, note:{en:'BS 8233 upper guideline for gardens/balconies.',tc:'BS 8233 室外休憩區上限參考。',sc:'BS 8233 室外休憩区上限参考。'}, ref:'BS 8233' }
+    }
+  },
 
-        // Visual SVG Diagram Generator per Card Type
-        function renderVisualSnippet(reg) {
-            const active = state.activeJurisdictions;
-            
-            if (reg.visualType === 'radius') {
-                // Concentric turning radii SVG
-                const cx = 110, cy = 76, maxR = 62;
-                const circles = active.map(id => {
-                    const j = JURISDICTIONS[id];
-                    const val = reg.data[id].numeric;
-                    const r = Math.max(12, (val / reg.maxVisual) * maxR);
-                    return `
-                        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${j.color}" stroke-width="2.5" stroke-dasharray="6 3" opacity="0.85"></circle>
-                    `;
-                }).join('');
+  // 11. Ventilation & Indoor Air (4)
+  {
+    id:'vent-open', cat:'vent', max:10,
+    title:{ en:'Openable Window to Floor Ratio', tc:'可開啟窗面積比', sc:'可开启窗面积比' },
+    sub:{ en:'Minimum openable area for natural ventilation as % of floor', tc:'自然通風最小可開啟窗面積比例', sc:'自然通风最小可开启窗面积比例' },
+    j:{
+      hk:{ n:6.25, v:{en:'1/16 (6.25%)',tc:'1/16 (6.25%)',sc:'1/16 (6.25%)'}, note:{en:'Min openable area 1/16 of room floor.',tc:'可開啟部分 ≥ 樓面 1/16。',sc:'可开启部分 ≥ 楼面 1/16。'}, ref:'B(P)R Reg. 30' },
+      cn:{ n:5, v:{en:'≥ 5% floor area',tc:'≥ 5%',sc:'≥ 5%'}, note:{en:'Min 5% openable in residential rooms.',tc:'住宅居室可開啟面積 ≥ 5%。',sc:'住宅居室可开启面积 ≥ 5%。'}, ref:'GB 50096 §7.2' },
+      sg:{ n:5, v:{en:'≥ 5% floor area',tc:'≥ 5%',sc:'≥ 5%'}, note:{en:'5% aggregate openable ventilation area.',tc:'總可開啟通風面積 ≥ 5%。',sc:'总可开启通风面积 ≥ 5%。'}, ref:'AD G §G.3' },
+      uk:{ n:5, v:{en:'1/20 (5%) purge',tc:'1/20 (5%)',sc:'1/20 (5%)'}, note:{en:'Purge ventilation opening ≥1/20 floor area.',tc:'快速換氣開口 ≥ 樓面 1/20。',sc:'快速换气开口 ≥ 楼面 1/20。'}, ref:'Approved Doc F' }
+    }
+  },
+  {
+    id:'vent-fresh-air', cat:'vent', max:12,
+    title:{ en:'Office Fresh Air Rate (L/s/p)', tc:'辦公室新風量標準', sc:'办公室新风量标准' },
+    sub:{ en:'Minimum outdoor air supply per occupant in mechanical offices', tc:'機械通風辦公室每人最小新風量', sc:'机械通风办公室每人最小新风量' },
+    j:{
+      hk:{ n:10, v:{en:'10 L/s/person',tc:'10 L/s/人',sc:'10 L/s/人'}, note:{en:'ASHRAE 62.1 / HKIAQ guideline baseline.',tc:'HKIAQ 室內空氣質素基準。',sc:'HKIAQ 室内空气质量基准。'}, ref:'HKIAQ Obj.' },
+      cn:{ n:8.3, v:{en:'30 m³/h (8.3 L/s)',tc:'30 m³/h/人',sc:'30 m³/h/人'}, note:{en:'30 m³/h per person standard offices.',tc:'一般辦公 30 m³/h·人。',sc:'一般办公 30 m³/h·人。'}, ref:'GB 50736 §3.0.6' },
+      sg:{ n:5.5, v:{en:'5.5 L/s/person',tc:'5.5 L/s/人',sc:'5.5 L/s/人'}, note:{en:'SS 553 minimum outdoor air rate.',tc:'SS 553 最小室外新風量。',sc:'SS 553 最小室外新风量。'}, ref:'SS 553 Table 1' },
+      uk:{ n:10, v:{en:'10 L/s/person',tc:'10 L/s/人',sc:'10 L/s/人'}, note:{en:'Approved Doc F Vol.2 office baseline.',tc:'ADF Vol.2 辦公室基準。',sc:'ADF Vol.2 办公室基准。'}, ref:'ADF Vol.2 §1.32' }
+    }
+  },
+  {
+    id:'vent-wc-ach', cat:'vent', max:12,
+    title:{ en:'Toilet Exhaust Rate (ACH)', tc:'洗手間排風換氣次數', sc:'卫生间排风换气次数' },
+    sub:{ en:'Minimum mechanical extract rate for internal bathrooms/WCs', tc:'無窗洗手間最小機械排風次數', sc:'无窗卫生间最小机械排风次数' },
+    j:{
+      hk:{ n:10, v:{en:'10 ACH',tc:'10 次/小時',sc:'10 次/小时'}, note:{en:'Standard mechanical extract requirement.',tc:'標準機械抽風要求。',sc:'标准机械抽风要求。'}, ref:'B(SSF)R' },
+      cn:{ n:10, v:{en:'10 ACH',tc:'10 次/小時',sc:'10 次/小时'}, note:{en:'Minimum 10 ACH for public restrooms.',tc:'公共廁所不少於 10 次/小時。',sc:'公共厕所不少于 10 次/小时。'}, ref:'GB 50736' },
+      sg:{ n:10, v:{en:'10 ACH',tc:'10 次/小時',sc:'10 次/小时'}, note:{en:'SS 553 minimum exhaust for toilets.',tc:'SS 553 洗手間抽風標準。',sc:'SS 553 卫生间抽风标准。'}, ref:'SS 553' },
+      uk:{ n:6, v:{en:'6 L/s (interm. 15)',tc:'6 L/s 持續',sc:'6 L/s 持续'}, note:{en:'Continuous 6 L/s or 15 L/s intermittent.',tc:'持續 6 L/s 或間歇 15 L/s。',sc:'持续 6 L/s 或间歇 15 L/s。'}, ref:'Approved Doc F' }
+    }
+  },
+  {
+    id:'vent-co2', cat:'vent', max:1200,
+    title:{ en:'Indoor CO₂ Target Threshold', tc:'室內二氧化碳濃度目標', sc:'室内二氧化碳浓度目标' },
+    sub:{ en:'Typical healthy indoor CO₂ concentration ceiling (ppm)', tc:'健康室內環境二氧化碳濃度參考上限', sc:'健康室内环境二氧化碳浓度参考上限' },
+    j:{
+      hk:{ n:1000, v:{en:'≤ 1,000 ppm',tc:'≤ 1,000 ppm',sc:'≤ 1,000 ppm'}, note:{en:'Good Class (≤800 ppm Excellent).',tc:'良好級 ≤1,000（卓越 ≤800）。',sc:'良好级 ≤1,000（卓越 ≤800）。'}, ref:'HKIAQ' },
+      cn:{ n:1000, v:{en:'≤ 1,000 ppm',tc:'≤ 1,000 ppm',sc:'≤ 1,000 ppm'}, note:{en:'GB/T 18883 daily average limit.',tc:'GB/T 18883 日均值限值。',sc:'GB/T 18883 日均值限值。'}, ref:'GB/T 18883' },
+      sg:{ n:1000, v:{en:'≤ 1,000 ppm',tc:'≤ 1,000 ppm',sc:'≤ 1,000 ppm'}, note:{en:'SS 554 indoor air quality target.',tc:'SS 554 室內空氣目標。',sc:'SS 554 室内空气目标。'}, ref:'SS 554' },
+      uk:{ n:800, v:{en:'≤ 800 – 1,000 ppm',tc:'≤ 800 – 1,000 ppm',sc:'≤ 800 – 1,000 ppm'}, note:{en:'800 ppm good; 1,500 ppm action threshold.',tc:'800 良好，1,500 須改善通風。',sc:'800 良好，1,500 须改善通风。'}, ref:'ADF Vol.2' }
+    }
+  },
 
-                return `
-                    <div class="blueprint-grid rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-4">
-                        <svg viewBox="0 0 220 152" class="w-40 h-28 shrink-0">
-                            <line x1="10" y1="${cy}" x2="210" y2="${cy}" stroke="#cbd5e1" stroke-width="1"/>
-                            <line x1="${cx}" y1="10" x2="${cx}" y2="142" stroke="#cbd5e1" stroke-width="1"/>
-                            ${circles}
-                            <circle cx="${cx}" cy="${cy}" r="3" fill="#0f172a"/>
-                            <text x="${cx + 6}" y="${cy - 4}" font-size="9" font-family="JetBrains Mono" fill="#475569">Center</text>
-                        </svg>
-                        <div class="flex-1 space-y-1.5">
-                            ${active.map(id => {
-                                const j = JURISDICTIONS[id];
-                                const d = reg.data[id];
-                                return `
-                                    <div class="flex items-center justify-between text-xs">
-                                        <span class="flex items-center gap-1.5 font-medium text-slate-700">
-                                            <span class="w-2.5 h-2.5 rounded-full" style="background:${j.color}"></span>
-                                            ${j.short}
-                                        </span>
-                                        <span class="font-mono font-semibold text-slate-900">${d.value}</span>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-            }
+  // 12. Energy & Sustainability (4)
+  {
+    id:'energy-u-wall', cat:'energy', max:1.2,
+    title:{ en:'External Wall U-Value Target', tc:'外牆傳熱係數 (U值)', sc:'外墙传热系数 (U值)' },
+    sub:{ en:'Max thermal transmittance for external opaque walls (W/m²K)', tc:'外牆最大允許傳熱係數（越低越隔熱）', sc:'外墙最大允许传热系数（越低越隔热）' },
+    j:{
+      hk:{ n:1.0, v:{en:'OTTV ≤ 21 W/m²',tc:'OTTV ≤ 21',sc:'OTTV ≤ 21'}, note:{en:'Regulated via OTTV rather than wall U-value.',tc:'主要以總熱傳送值 OTTV 控制。',sc:'主要以总热传送值 OTTV 控制。'}, ref:'BEC / OTTV' },
+      cn:{ n:0.8, v:{en:'≤ 0.45 – 0.80 W/m²K',tc:'≤ 0.45–0.80',sc:'≤ 0.45–0.80'}, note:{en:'Varies strongly by climate zone.',tc:'依不同氣候區嚴格分級。',sc:'依不同气候区严格分级。'}, ref:'GB 55015' },
+      sg:{ n:0.8, v:{en:'ETTV ≤ 45 W/m²',tc:'ETTV ≤ 45',sc:'ETTV ≤ 45'}, note:{en:'Envelope Thermal Transfer Value limit.',tc:'採用外殼熱傳送值 ETTV。',sc:'采用外壳热传送值 ETTV。'}, ref:'BCA ETTV' },
+      uk:{ n:0.26, v:{en:'≤ 0.18 – 0.26 W/m²K',tc:'≤ 0.18–0.26',sc:'≤ 0.18–0.26'}, note:{en:'Part L 2021 limiting/notional U-value.',tc:'Part L 極為嚴格的保溫標準。',sc:'Part L 极为严格的保温标准。'}, ref:'Approved Doc L' }
+    }
+  },
+  {
+    id:'energy-cert', cat:'energy', max:100,
+    title:{ en:'Green Building Certification', tc:'綠色建築評級制度', sc:'绿色建筑评价标准' },
+    sub:{ en:'Dominant statutory / market green building rating scheme', tc:'當地具代表性的綠色建築認證體系', sc:'当地具代表性的绿色建筑认证体系' },
+    j:{
+      hk:{ n:100, v:{en:'BEAM Plus',tc:'BEAM Plus 綠建環評',sc:'BEAM Plus 绿建环评'}, note:{en:'Mandatory prerequisite for GFA concessions.',tc:'申請總樓面寬免之必要條件。',sc:'申请总楼面宽免之必要条件。'}, ref:'HKGBC' },
+      cn:{ n:100, v:{en:'China Green 3-Star',tc:'中國綠色建築三星',sc:'中国绿色建筑三星'}, note:{en:'GB/T 50378 (Basic / 1 / 2 / 3 Star).',tc:'GB/T 50378 分四級評定。',sc:'GB/T 50378 分四级评定。'}, ref:'GB/T 50378' },
+      sg:{ n:100, v:{en:'BCA Green Mark',tc:'BCA Green Mark',sc:'BCA Green Mark'}, note:{en:'Mandatory minimum under Building Control Act.',tc:'法定強制最低綠色標誌。',sc:'法定强制最低绿色标志。'}, ref:'GM 2021' },
+      uk:{ n:100, v:{en:'BREEAM / Part L',tc:'BREEAM / Part L',sc:'BREEAM / Part L'}, note:{en:'BREEAM Excellent often required in planning.',tc:'規劃許可常要求 BREEAM 優秀。',sc:'规划许可常要求 BREEAM 优秀。'}, ref:'BRE / ADL' }
+    }
+  },
+  {
+    id:'energy-solar', cat:'energy', max:100,
+    title:{ en:'Renewable / PV Mandate', tc:'可再生能源／光伏要求', sc:'可再生能源／光伏要求' },
+    sub:{ en:'Approach to rooftop solar PV on new commercial/public buildings', tc:'新建商業／公共建築屋頂光伏配置要求', sc:'新建商业／公共建筑屋顶光伏配置要求' },
+    j:{
+      hk:{ n:50, v:{en:'RE guidelines',tc:'可再生能源指引',sc:'可再生能源指引'}, note:{en:'Encouraged via Feed-in Tariff & BEAM Plus.',tc:'透過上網電價及綠建環評鼓勵。',sc:'通过上网电价及绿建环评鼓励。'}, ref:'EMSD / FiT' },
+      cn:{ n:100, v:{en:'Mandatory (GB 55015)',tc:'強制設置',sc:'强制设置'}, note:{en:'Rooftop solar mandated on new public buildings.',tc:'新建公共建築須設太陽能系統。',sc:'新建公共建筑须设太阳能系统。'}, ref:'GB 55015 §5.2' },
+      sg:{ n:100, v:{en:'Super Low Energy',tc:'超低能耗目標',sc:'超低能耗目标'}, note:{en:'Key metric for Green Mark SLE / Zero Energy.',tc:'Green Mark 零能耗核心指標。',sc:'Green Mark 零能耗核心指标。'}, ref:'GM 2021' },
+      uk:{ n:100, v:{en:'Notional PV (Part L)',tc:'Part L 基準配置',sc:'Part L 基准配置'}, note:{en:'Drives low-carbon compliance in ADL 2021.',tc:'大幅推動低碳及熱泵／光伏應用。',sc:'大幅推动低碳及热泵／光伏应用。'}, ref:'Approved Doc L' }
+    }
+  },
+  {
+    id:'energy-water', cat:'energy', max:10,
+    title:{ en:'Low-Flow WC Flush Volume', tc:'節水座廁沖水量上限', sc:'节水坐便器冲水量上限' },
+    sub:{ en:'Max full-flush volume for efficient dual-flush water closets (L)', tc:'雙沖式節水座廁最大滿沖水量', sc:'双冲式节水坐便器最大满冲水量' },
+    j:{
+      hk:{ n:6, v:{en:'4.5 – 6.0 L',tc:'4.5 – 6.0 L',sc:'4.5 – 6.0 L'}, note:{en:'WELS Grade 1/2 efficiency target.',tc:'WELS 用水效益標籤 1/2 級。',sc:'WELS 用水效益标签 1/2 级。'}, ref:'WSD WELS' },
+      cn:{ n:5, v:{en:'≤ 5.0 L (Grade 2)',tc:'≤ 5.0 L',sc:'≤ 5.0 L'}, note:{en:'GB 25502 water-saving fixture limit.',tc:'GB 25502 節水型器具標準。',sc:'GB 25502 节水型器具标准。'}, ref:'GB 25502' },
+      sg:{ n:4, v:{en:'≤ 4.0 L (3-tick)',tc:'≤ 4.0 L',sc:'≤ 4.0 L'}, note:{en:'Mandatory WELS rating under PUB.',tc:'PUB 強制用水效益分級。',sc:'PUB 强制用水效益分级。'}, ref:'PUB WELS' },
+      uk:{ n:4.5, v:{en:'4.5 / 3.0 L dual',tc:'4.5 / 3.0 L',sc:'4.5 / 3.0 L'}, note:{en:'Approved Doc G 110 L/person/day target.',tc:'ADG 限制每人每日總用水量。',sc:'ADG 限制每人每日总用水量。'}, ref:'Approved Doc G' }
+    }
+  }
+];
 
-            if (reg.visualType === 'stair') {
-                // Stair profile overlay
-                return `
-                    <div class="blueprint-grid rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-4">
-                        <svg viewBox="0 0 180 90" class="w-36 h-20 shrink-0">
-                            ${active.map((id, i) => {
-                                const j = JURISDICTIONS[id];
-                                const rise = (reg.data[id].numeric / 220) * 32;
-                                const offset = i * 2;
-                                return `
-                                    <polyline points="10,${80-offset} 10,${80-rise-offset} 70,${80-rise-offset} 70,${80-rise*2-offset} 130,${80-rise*2-offset}" fill="none" stroke="${j.color}" stroke-width="2.5" opacity="0.9"/>
-                                `;
-                            }).join('')}
-                            <text x="14" y="75" font-size="8" font-family="JetBrains Mono" fill="#64748b">Max Riser</text>
-                        </svg>
-                        <div class="flex-1 space-y-1.5">
-                            ${active.map(id => {
-                                const j = JURISDICTIONS[id];
-                                const d = reg.data[id];
-                                const pct = Math.min(100, (d.numeric / reg.maxVisual) * 100);
-                                return `
-                                    <div class="space-y-0.5">
-                                        <div class="flex justify-between text-[11px]">
-                                            <span class="font-semibold text-slate-700">${j.flag} ${j.short}</span>
-                                            <span class="font-mono font-semibold text-slate-900">${d.value}</span>
-                                        </div>
-                                        <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                            <div class="h-full rounded-full transition-width" style="width:${pct}%; background:${j.color}"></div>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-            }
+const state = {
+  lang: 'en',
+  cat: 'all',
+  view: 'cards',
+  q: '',
+  active: ['hk', 'cn', 'sg', 'uk']
+};
 
-            // Default comparative horizontal scale bar chart
-            return `
-                <div class="blueprint-grid rounded-xl border border-slate-200 p-3.5 space-y-2.5">
-                    ${active.map(id => {
-                        const j = JURISDICTIONS[id];
-                        const d = reg.data[id];
-                        const pct = d.numeric > 0 ? Math.min(100, Math.max(8, (d.numeric / reg.maxVisual) * 100)) : 4;
-                        return `
-                            <div class="space-y-1">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-semibold text-slate-700 flex items-center gap-1.5">
-                                        <span>${j.flag}</span>
-                                        <span>${j.name}</span>
-                                    </span>
-                                    <span class="font-mono font-bold text-slate-900">${d.value}</span>
-                                </div>
-                                <div class="w-full bg-slate-200/80 h-2.5 rounded-full overflow-hidden">
-                                    <div class="h-full rounded-full transition-width" style="width:${pct}%; background:${j.color}"></div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
-        }
+const tr = o => (o && (o[state.lang] || o.en)) || '';
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
 
-        function renderCardsView(regs) {
-            if (regs.length === 0) {
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-                        <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
-                        <p class="text-sm font-semibold text-slate-700">No regulations match your search.</p>
-                        <p class="text-xs text-slate-500 mt-1">Try searching for "corridor", "stair", "refuge", "toilet", or "turning".</p>
-                    </div>
-                `;
-            }
+function refUrl(jid, ref){
+  const r = String(ref || '').toLowerCase();
+  if(jid === 'hk'){
+    if(r.includes('bfa')) return 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html';
+    if(r.includes('fs code') || r.includes('fsd')) return 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index_fs.html';
+    if(r.includes('pnap') || r.includes('app-')) return 'https://www.bd.gov.hk/en/resources/codes-and-references/practice-notes-and-circular-letters/index_pnap.html';
+    if(r.includes('b(c)r') || r.includes('b(p)r') || r.includes('b(ssf)r')) return 'https://www.elegislation.gov.hk/hk/cap123';
+    if(r.includes('hkpsg')) return 'https://www.pland.gov.hk/pland_en/tech_doc/hkpsg/full/index.htm';
+    if(r.includes('beam')) return 'https://www.hkgbc.org.hk/eng/beam-plus/index.jsp';
+    if(r.includes('wsd') || r.includes('wels')) return 'https://www.wsd.gov.hk/en/plumbing-engineering/water-efficiency-labelling-scheme/index.html';
+    if(r.includes('emsd') || r.includes('bec')) return 'https://www.emsd.gov.hk/en/energy_efficiency/building_energy_code/index.html';
+    if(r.includes('hkiaq')) return 'https://www.iaq.gov.hk/en/';
+    if(r.includes('lands')) return 'https://www.landsd.gov.hk/en/index.html';
+    return 'https://www.bd.gov.hk/en/resources/codes-and-references/codes-and-design-manuals/index.html';
+  }
+  if(jid === 'cn'){
+    if(r.includes('gb 50016') || r.includes('gb 55037')) return 'https://www.mohurd.gov.cn/gongkai/zhengce/zhengcefilelib/index.html';
+    return 'https://www.mohurd.gov.cn/gongkai/zhengce/zhengcefilelib/index.html';
+  }
+  if(jid === 'sg'){
+    if(r.includes('fire code')) return 'https://www.scdf.gov.sg/firecode/table-of-content';
+    if(r.includes('lta')) return 'https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_standards/codes_of_practice.html';
+    if(r.includes('ura')) return 'https://www.ura.gov.sg/Corporate/Guidelines/Development-Control';
+    if(r.includes('copeh') || r.includes('nea')) return 'https://www.nea.gov.sg/our-services/public-cleanliness/environmental-hygiene/guidelines-and-codes';
+    if(r.includes('pub')) return 'https://www.pub.gov.sg/Professionals/Requirements/Water-Efficiency-Labelling-Scheme';
+    return 'https://www1.bca.gov.sg/regulatory-info/building-control/approved-document';
+  }
+  if(jid === 'uk'){
+    if(r.includes('adm')) return 'https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m';
+    if(r.includes('adb')) return 'https://www.gov.uk/government/publications/fire-safety-approved-document-b';
+    if(r.includes('adk')) return 'https://www.gov.uk/government/publications/protection-from-falling-collision-and-impact-approved-document-k';
+    if(r.includes('approved doc e')) return 'https://www.gov.uk/government/publications/resistance-to-sound-approved-document-e';
+    if(r.includes('approved doc f') || r.includes('adf')) return 'https://www.gov.uk/government/publications/ventilation-approved-document-f';
+    if(r.includes('approved doc g')) return 'https://www.gov.uk/government/publications/sanitation-hot-water-safety-and-water-efficiency-approved-document-g';
+    if(r.includes('approved doc l') || r.includes('adl')) return 'https://www.gov.uk/government/publications/conservation-of-fuel-and-power-approved-document-l';
+    if(r.includes('approved doc s')) return 'https://www.gov.uk/government/publications/infrastructure-for-charging-electric-vehicles-approved-document-s';
+    if(r.includes('ndss')) return 'https://www.gov.uk/government/publications/technical-housing-standards-nationally-described-space-standard';
+    return 'https://www.gov.uk/government/collections/approved-documents';
+  }
+  return '#';
+}
 
-            return `
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    ${regs.map(reg => {
-                        const cat = CATEGORIES.find(c => c.id === reg.category);
-                        return `
-                            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-                                <div class="p-5 pb-3 flex items-start justify-between gap-3">
-                                    <div>
-                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 mb-2">
-                                            <i data-lucide="${cat.icon}" class="w-3 h-3"></i>
-                                            ${cat.name}
-                                        </span>
-                                        <h2 class="text-base font-bold text-slate-900 leading-snug">${reg.title}</h2>
-                                        <p class="text-xs text-slate-500 mt-0.5">${reg.subtitle}</p>
-                                    </div>
-                                    <button onclick="openDetailModal('${reg.id}')" class="shrink-0 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors" title="Compare clauses & sources">
-                                        <i data-lucide="maximize-2" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
+function refBadge(jid, ref, cls='ref ref-link'){
+  const url = refUrl(jid, ref);
+  return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(ref)} ↗</a>`;
+}
 
-                                <div class="px-5 pb-4">
-                                    ${renderVisualSnippet(reg)}
-                                </div>
+function renderStatic(){
+  document.documentElement.lang = state.lang==='en' ? 'en' : (state.lang==='tc' ? 'zh-Hant' : 'zh-Hans');
+  document.documentElement.setAttribute('data-lang', state.lang);
+  const el = id => document.getElementById(id);
+  if(el('tagline')) el('tagline').textContent = tr(UI.tagline);
+  if(el('stat-a-l')) el('stat-a-l').textContent = tr(UI.statJuris);
+  if(el('stat-b-l')) el('stat-b-l').textContent = tr(UI.statTopics);
+  if(el('stat-c-l')) el('stat-c-l').textContent = tr(UI.statParams);
+  if(el('stat-d-l')) el('stat-d-l').textContent = tr(UI.statShowing);
+  if(el('q')) el('q').placeholder = tr(UI.searchPh);
+  if(el('stat-b')) el('stat-b').textContent = CATS.length;
+  if(el('stat-c')) el('stat-c').textContent = REGS.length;
+  if(el('stat-d')) el('stat-d').textContent = REGS.length * Object.keys(JURIS).length;
+}
 
-                                <!-- Detailed Jurisdictional Grid inside card -->
-                                <div class="px-5 pb-5 mt-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    ${state.activeJurisdictions.map(id => {
-                                        const j = JURISDICTIONS[id];
-                                        const d = reg.data[id];
-                                        return `
-                                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 flex flex-col justify-between gap-2">
-                                                <div>
-                                                    <div class="flex items-center justify-between mb-1">
-                                                        <span class="text-[11px] font-bold text-slate-700">${j.flag} ${j.short}</span>
-                                                        <span class="text-[10px] font-mono text-slate-400 truncate max-w-[110px]" title="${d.clause}">${d.clause}</span>
-                                                    </div>
-                                                    <p class="text-[11px] text-slate-600 leading-relaxed line-clamp-3">${d.detail}</p>
-                                                </div>
-                                                <a href="${d.sourceUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold hover:underline" style="color:${j.color}">
-                                                    <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
-                                                    <span class="truncate">Source Doc</span>
-                                                </a>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </article>
-                        `;
-                    }).join('')}
-                </div>
-            `;
-        }
+function renderPills(){
+  const jp = document.getElementById('juris-pills');
+  jp.innerHTML = Object.values(JURIS).map(j => {
+    const on = state.active.includes(j.id);
+    return `<button class="jpill${on?' active':''}" data-j="${j.id}" style="--c:${j.color}">
+      <span class="dot"></span>${j.flag} ${tr(j.short)}
+    </button>`;
+  }).join('');
 
-        function renderTableView(regs) {
-            if (regs.length === 0) {
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-                        <p class="text-sm font-semibold text-slate-700">No regulations match your search.</p>
-                    </div>
-                `;
-            }
+  const cp = document.getElementById('cat-pills');
+  cp.innerHTML = `<button class="cpill${state.cat==='all'?' active':''}" data-c="all">${tr(UI.allCats)}</button>` +
+    CATS.map(c => `<button class="cpill${state.cat===c.id?' active':''}" data-c="${c.id}">${tr(c.label)}</button>`).join('');
+}
 
-            return `
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200">
-                                    <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-500 min-w-[220px] sticky left-0 bg-slate-50 z-10 border-r border-slate-200">
-                                        Requirement
-                                    </th>
-                                    ${state.activeJurisdictions.map(id => {
-                                        const j = JURISDICTIONS[id];
-                                        return `
-                                            <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[200px]">
-                                                <div class="flex items-center gap-1.5">
-                                                    <span class="text-base">${j.flag}</span>
-                                                    <span>${j.name}</span>
-                                                </div>
-                                                <div class="text-[10px] font-medium normal-case text-slate-400 mt-0.5">${j.authority}</div>
-                                            </th>
-                                        `;
-                                    }).join('')}
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                ${regs.map(reg => `
-                                    <tr class="hover:bg-slate-50/70 transition-colors">
-                                        <td class="py-4 px-4 align-top sticky left-0 bg-white z-10 border-r border-slate-100">
-                                            <button onclick="openDetailModal('${reg.id}')" class="text-left group">
-                                                <div class="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">${reg.title}</div>
-                                                <div class="text-[11px] text-slate-500 mt-0.5">${reg.subtitle}</div>
-                                            </button>
-                                        </td>
-                                        ${state.activeJurisdictions.map(id => {
-                                            const j = JURISDICTIONS[id];
-                                            const d = reg.data[id];
-                                            return `
-                                                <td class="py-4 px-4 align-top">
-                                                    <div class="font-mono font-bold text-sm text-slate-900">${d.value}</div>
-                                                    <div class="text-[11px] text-slate-600 mt-1 leading-relaxed">${d.detail}</div>
-                                                    <div class="mt-2 flex flex-col gap-1">
-                                                        <span class="text-[10px] font-mono text-slate-400">${d.clause}</span>
-                                                        <a href="${d.sourceUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold hover:underline w-fit" style="color:${j.color}">
-                                                            <i data-lucide="external-link" class="w-3 h-3"></i>
-                                                            Source Document
-                                                        </a>
-                                                    </div>
-                                                </td>
-                                            `;
-                                        }).join('')}
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            `;
-        }
+function diagram(reg, act){
+  const col = id => JURIS[id].color;
+  const wrap = (cap, body) => `<div class="v-diag"><svg viewBox="0 0 140 88" xmlns="http://www.w3.org/2000/svg">${body}</svg><span class="v-diag-cap">${cap}</span></div>`;
 
-        function renderApp() {
-            const container = document.getElementById('app-content');
-            const regs = getFilteredRegulations();
-            const activeCat = CATEGORIES.find(c => c.id === state.selectedCategory);
-            const isSubPage = state.selectedCategory !== 'all' && activeCat;
+  if(reg.id==='bfa-corridor'){
+    const lines = act.map((id,i)=>{
+      const w = Math.max(22, (reg.j[id].n/1500)*54);
+      const y = 16 + i*16;
+      return `<rect x="${70-w/2}" y="${y}" width="${w}" height="10" rx="2" fill="${col(id)}" fill-opacity=".18" stroke="${col(id)}" stroke-width="1.3"/>
+              <text x="70" y="${y+7.5}" text-anchor="middle" font-size="6.2" font-family="monospace" fill="${col(id)}">${JURIS[id].short.en} ${reg.j[id].n}</text>`;
+    }).join('');
+    return wrap('Plan · Clear Width', `<rect x="14" y="8" width="112" height="72" fill="none" stroke="#cbd5e1" stroke-dasharray="3 2"/>${lines}`);
+  }
 
-            const subPageBanner = isSubPage ? `
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-                            <i data-lucide="${activeCat.icon}" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <button onclick="setCategory('all')" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 mb-1 transition-colors">
-                                <i data-lucide="arrow-left" class="w-3 h-3"></i>
-                                Back to All Categories
-                            </button>
-                            <h2 class="text-xl font-bold text-slate-900 leading-tight">${activeCat.name}</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">${activeCat.desc} (${regs.length} statutory items compared)</p>
-                        </div>
-                    </div>
-                </div>
-            ` : '';
+  if(reg.id==='bfa-door'){
+    return wrap('Plan · Door Swing',
+      `<line x1="16" y1="68" x2="48" y2="68" stroke="#334155" stroke-width="4"/>
+       <line x1="94" y1="68" x2="124" y2="68" stroke="#334155" stroke-width="4"/>
+       <line x1="48" y1="68" x2="48" y2="26" stroke="#0f172a" stroke-width="2.5"/>
+       <path d="M48 26 A42 42 0 0 1 90 68" fill="none" stroke="#94a3b8" stroke-dasharray="3 2" stroke-width="1.2"/>
+       <line x1="48" y1="76" x2="94" y2="76" stroke="#be123c" stroke-width="1.2"/>
+       <text x="71" y="84" text-anchor="middle" font-size="6.5" font-family="monospace" fill="#475569">800–850 mm</text>`);
+  }
 
-            const bodyHtml = state.viewMode === 'cards' ? renderCardsView(regs) : renderTableView(regs);
-            container.innerHTML = subPageBanner + bodyHtml;
-            lucide.createIcons();
-        }
+  if(reg.id==='bfa-ramp'){
+    const slopes = act.map(id=>{
+      const ratio = reg.j[id].n || 12;
+      const rise = Math.min(54, Math.max(14, 54*(10/ratio)));
+      return `<line x1="14" y1="72" x2="124" y2="${72-rise}" stroke="${col(id)}" stroke-width="2" stroke-opacity=".85"/>`;
+    }).join('');
+    return wrap('Section · Slope',
+      `<line x1="14" y1="72" x2="126" y2="72" stroke="#cbd5e1" stroke-width="1.2"/>${slopes}
+       <text x="18" y="20" font-size="6.5" font-family="monospace" fill="#64748b">1:12 – 1:15</text>`);
+  }
 
-        // ==========================================
-        // 7. MODAL LOGIC
-        // ==========================================
-        function openDetailModal(regId) {
-            const reg = REGULATIONS.find(r => r.id === regId);
-            if (!reg) return;
-            const cat = CATEGORIES.find(c => c.id === reg.category);
+  if(reg.id==='stair-riser'){
+    const steps = act.map((id,i)=>{
+      const r = (reg.j[id].n/220)*20;
+      const off = i*1.6;
+      return `<polyline points="16,${74-off} 16,${74-r-off} 52,${74-r-off} 52,${74-r*2-off} 88,${74-r*2-off} 88,${74-r*3-off} 122,${74-r*3-off}" fill="none" stroke="${col(id)}" stroke-width="1.8" stroke-opacity=".85"/>`;
+    }).join('');
+    return wrap('Section · Stair', `<line x1="10" y1="76" x2="130" y2="76" stroke="#cbd5e1" stroke-width="1"/>${steps}`);
+  }
 
-            document.getElementById('modal-category').textContent = cat.name;
-            document.getElementById('modal-title').textContent = reg.title;
+  if(reg.id==='stair-guard'){
+    const guards = act.map((id,i)=>{
+      const h = (reg.j[id].n/1300)*46;
+      const x = 28 + i*22;
+      return `<line x1="${x}" y1="70" x2="${x}" y2="${70-h}" stroke="${col(id)}" stroke-width="2.5"/>
+              <circle cx="${x}" cy="${70-h}" r="2.2" fill="${col(id)}"/>
+              <text x="${x}" y="82" text-anchor="middle" font-size="5.8" font-family="monospace" fill="${col(id)}">${reg.j[id].n}</text>`;
+    }).join('');
+    return wrap('Section · Guard',
+      `<rect x="14" y="69" width="112" height="4" fill="#cbd5e1"/>
+       <circle cx="116" cy="52" r="6" fill="none" stroke="#64748b" stroke-dasharray="2 1" stroke-width="1"/>
+       <text x="116" y="43" text-anchor="middle" font-size="5.5" font-family="monospace" fill="#64748b">Ø100</text>${guards}`);
+  }
 
-            const body = document.getElementById('modal-body');
-            body.innerHTML = `
-                <p class="text-sm text-slate-600">${reg.subtitle}</p>
-                ${renderVisualSnippet(reg)}
-                <div class="space-y-3 pt-2">
-                    ${state.activeJurisdictions.map(id => {
-                        const j = JURISDICTIONS[id];
-                        const d = reg.data[id];
-                        return `
-                            <div class="rounded-xl border border-slate-200 p-4 bg-white">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                                    <span class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                                        <span>${j.flag}</span> ${j.name}
-                                    </span>
-                                    <span class="font-mono font-bold text-sm px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-900">${d.value}</span>
-                                </div>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-3">${d.detail}</p>
-                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-                                    <span class="font-mono text-slate-500">${d.clause}</span>
-                                    <a href="${d.sourceUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors" style="color:${j.color}">
-                                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                                        ${d.sourceTitle}
-                                        <i data-lucide="external-link" class="w-3 h-3"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
+  if(reg.id==='sanitary-wc'){
+    const rects = act.map(id=>{
+      const d = (reg.j[id].n/2400)*58;
+      return `<rect x="34" y="${74-d}" width="44" height="${d}" fill="none" stroke="${col(id)}" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+    }).join('');
+    return wrap('Plan · WC Clear',
+      `${rects}<circle cx="56" cy="54" r="14" fill="none" stroke="#94a3b8" stroke-dasharray="2 2" stroke-width="1"/>
+       <rect x="40" y="24" width="10" height="14" rx="4" fill="#cbd5e1"/>
+       <text x="104" y="48" font-size="6" font-family="monospace" fill="#64748b">Ø1500</text>`);
+  }
 
-            const modal = document.getElementById('detail-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
+  if(reg.id==='parking-bay'){
+    const bays = act.map((id,i)=>{
+      const v = (reg.j[id].n/5600)*58;
+      const x = 18 + i*27;
+      return `<rect x="${x}" y="${74-v}" width="20" height="${v}" fill="${col(id)}" fill-opacity=".15" stroke="${col(id)}" stroke-width="1.4"/>
+              <text x="${x+10}" y="83" text-anchor="middle" font-size="5.5" font-family="monospace" fill="${col(id)}">${JURIS[id].short.en}</text>`;
+    }).join('');
+    return wrap('Plan · Bay Length', bays);
+  }
 
-        function closeModal() {
-            const modal = document.getElementById('detail-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+  if(reg.id==='parking-eva'){
+    const rings = act.map(id=>{
+      const r = (reg.j[id].n/14)*34;
+      return `<circle cx="70" cy="44" r="${r}" fill="none" stroke="${col(id)}" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+    }).join('');
+    return wrap('Plan · Turn Radius',
+      `${rings}<circle cx="70" cy="44" r="2.2" fill="#0f172a"/>
+       <text x="70" y="84" text-anchor="middle" font-size="6" font-family="monospace" fill="#64748b">R = 10–12 m</text>`);
+  }
 
-        function closeModalOnBackdrop(e) {
-            if (e.target.id === 'detail-modal') closeModal();
-        }
+  if(reg.id==='env-height'){
+    const heights = act.map((id,i)=>{
+      const h = (reg.j[id].n/3000)*54;
+      const x = 22 + i*26;
+      return `<rect x="${x}" y="${74-h}" width="18" height="${h}" fill="${col(id)}" fill-opacity=".14" stroke="${col(id)}" stroke-width="1.4"/>
+              <line x1="${x-2}" y1="${74-h}" x2="${x+20}" y2="${74-h}" stroke="${col(id)}" stroke-width="2"/>
+              <text x="${x+9}" y="83" text-anchor="middle" font-size="5.5" font-family="monospace" fill="${col(id)}">${reg.j[id].n}</text>`;
+    }).join('');
+    return wrap('Section · Ceiling', `<line x1="12" y1="74" x2="128" y2="74" stroke="#334155" stroke-width="2"/>${heights}`);
+  }
 
-        // Escape key closes modal
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') closeModal();
-        });
+  if(reg.id==='env-separation'){
+    return wrap('Section · Separation',
+      `<rect x="14" y="16" width="24" height="58" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+       <rect x="102" y="16" width="24" height="58" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+       <line x1="38" y1="45" x2="102" y2="45" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="3 2"/>
+       <text x="70" y="40" text-anchor="middle" font-size="6.5" font-family="monospace" fill="#0f172a">12–24 m</text>
+       <line x1="8" y1="74" x2="132" y2="74" stroke="#334155" stroke-width="1.8"/>`);
+  }
 
-        // ==========================================
-        // 8. INITIALIZE
-        // ==========================================
-        window.onload = function() {
-            updateHeaderButtons();
-            updateViewModeButtons();
-            renderCategories();
-            renderApp();
-        };
-    </script>
+  return '';
+}
+
+function visual(reg){
+  const act = state.active;
+  const max = reg.max || 0;
+  const note = reg.vn ? `<div class="vnote">↓ ${tr(reg.vn)}</div>` : '';
+  const diag = diagram(reg, act);
+  const rows = act.map(id=>{
+    const j = JURIS[id], d = reg.j[id];
+    const pct = d.n ? Math.min(100, Math.max(5, (d.n/max)*100)) : 4;
+    return `<div class="vitem">
+      <div class="vhead">
+        <span class="vlabel"><span class="dot" style="background:${j.color}"></span>${j.flag} ${tr(j.name)}</span>
+        <span class="vval">${esc(tr(d.v))}</span>
+      </div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${j.color}"></div></div>
+    </div>`;
+  }).join('');
+  return `<div class="visual"><div class="v-wrap${diag?' has-diag':''}">${diag}<div class="v-bars">${rows}${note}</div></div></div>`;
+}
+
+function renderGrid(){
+  const q = state.q.trim().toLowerCase();
+  const list = REGS.filter(r => {
+    if(state.cat !== 'all' && r.cat !== state.cat) return false;
+    if(!q) return true;
+    const hay = [
+      r.title.en, r.title.tc, r.title.sc,
+      r.sub.en, r.sub.tc, r.sub.sc,
+      r.cat,
+      ...state.active.map(id => r.j[id].ref + ' ' + r.j[id].v.en + ' ' + r.j[id].note.en)
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  const statD = document.getElementById('stat-d');
+  if(statD) statD.textContent = list.length * state.active.length;
+
+  const grid = document.getElementById('grid');
+  if(!list.length){
+    grid.innerHTML = `<div class="empty">${tr(UI.noMatch)}</div>`;
+    return;
+  }
+
+  if(state.view === 'matrix'){
+    const head = `<tr><th>Requirement</th>${state.active.map(id=>`<th style="color:${JURIS[id].color}">${JURIS[id].flag} ${tr(JURIS[id].name)}</th>`).join('')}</tr>`;
+    const body = list.map(r=>{
+      const cat = CATS.find(c=>c.id===r.cat);
+      const cells = state.active.map(id=>{
+        const d = r.j[id];
+        return `<td><div class="m-cell-v">${esc(tr(d.v))}</div><div class="m-cell-r">${refBadge(id, d.ref, 'ref-link')}</div></td>`;
+      }).join('');
+      return `<tr data-open="${r.id}"><td><div class="m-req-t">${esc(tr(r.title))}</div><div class="m-req-c">${cat ? tr(cat.label) : r.cat}</div></td>${cells}</tr>`;
+    }).join('');
+    grid.innerHTML = `<div class="matrix-wrap"><table class="matrix"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => {
+    const cat = CATS.find(c => c.id === r.cat);
+    const clauses = state.active.map(id => {
+      const j = JURIS[id], d = r.j[id];
+      return `<div class="crow" style="--c:${j.color}">
+        <span class="cj">${tr(j.short)}</span>
+        <div class="cb"><strong>${esc(tr(d.v))}</strong> — ${esc(tr(d.note))}${refBadge(id, d.ref)}</div>
+      </div>`;
+    }).join('');
+    return `<article class="card">
+      <div class="card-h">
+        <div>
+          <div class="card-meta"><span class="tag">${cat ? tr(cat.label) : r.cat}</span></div>
+          <h3 class="card-title">${esc(tr(r.title))}</h3>
+          <p class="card-sub">${esc(tr(r.sub))}</p>
+        </div>
+        <button class="btn-expand" data-open="${r.id}">${tr(UI.compare)}</button>
+      </div>
+      ${visual(r)}
+      <div class="clauses">${clauses}</div>
+    </article>`;
+  }).join('');
+}
+
+function openModal(id){
+  const r = REGS.find(x => x.id === id);
+  if(!r) return;
+  document.getElementById('m-title').textContent = tr(r.title);
+  document.getElementById('m-sub').textContent = tr(r.sub);
+  const items = state.active.map(jid => {
+    const j = JURIS[jid], d = r.j[jid];
+    return `<div class="m-item" style="--c:${j.color}">
+      <div class="m-item-h"><b>${j.flag} ${tr(j.name)}</b><span class="m-val">${esc(tr(d.v))}</span></div>
+      <p class="m-note">${esc(tr(d.note))}</p>
+      <div class="m-ref">${refBadge(jid, d.ref, 'ref-link')}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('m-body').innerHTML = `${visual(r)}<div class="m-table">${items}</div>`;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function renderAll(){
+  renderStatic();
+  renderPills();
+  renderGrid();
+}
+
+document.addEventListener('click', e => {
+  const lb = e.target.closest('.lang-btn');
+  if(lb){
+    state.lang = lb.dataset.lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b === lb));
+    renderAll();
+    return;
+  }
+  const jp = e.target.closest('.jpill');
+  if(jp){
+    const id = jp.dataset.j;
+    if(state.active.includes(id)){
+      if(state.active.length > 1) state.active = state.active.filter(x => x !== id);
+    } else {
+      state.active = ['hk','cn','sg','uk'].filter(x => state.active.includes(x) || x === id);
+    }
+    renderPills();
+    renderGrid();
+    return;
+  }
+  const cp = e.target.closest('.cpill');
+  if(cp){
+    state.cat = cp.dataset.c;
+    renderPills();
+    renderGrid();
+    return;
+  }
+  const op = e.target.closest('[data-open]');
+  if(op){
+    openModal(op.dataset.open);
+    return;
+  }
+  const vb = e.target.closest('.view-btn');
+  if(vb){
+    state.view = vb.dataset.view;
+    document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active', b===vb));
+    renderGrid();
+    return;
+  }
+  if(e.target.id === 'm-close' || e.target.id === 'modal-bg'){
+    document.getElementById('modal-bg').classList.remove('open');
+  }
+});
+
+document.getElementById('q').addEventListener('input', e => {
+  state.q = e.target.value;
+  renderGrid();
+});
+
+renderAll();
+</script>
 </body>
 </html>
